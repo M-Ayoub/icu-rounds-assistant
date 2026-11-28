@@ -170,13 +170,26 @@ body.dark .calc-result .calc-value{color:#b8e4ff}
 body.dark .abg-name{background:#1d4a63;color:#d6efff}
 body.dark .abg-grid .abg-prev{background:#15202b}
 body.dark .med-details .entry-value{color:#b8e4ff}
+
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 8px;padding:8px 12px;border-radius:8px;border-left:5px solid #145b78;background:#eef6fa;color:#103954;font-size:15px;font-weight:800;letter-spacing:.2px;box-shadow:0 1px 2px rgba(18,48,71,.06)}
+.sec-hdr.abx{border-left-color:#c62828;background:#fdecea;color:#8e1b18}
+.sec-hdr.meds{border-left-color:#18733b;background:#e8f6ee;color:#12542b}
+.sec-hdr.fluids{border-left-color:#0e7490;background:#e6f7fb;color:#0c4a6e}
+.sec-hdr.other-cat{border-left-color:#6d28d9;background:#f3e8ff;color:#4c1d95}
+.sec-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.75);color:inherit}
+body.dark .sec-hdr{background:#1b3342;color:#b8e4ff;border-left-color:#38bdf8}
+body.dark .sec-hdr.abx{background:#3a1d22;color:#ffb4ab;border-left-color:#f87171}
+body.dark .sec-hdr.meds{background:#173326;color:#9be7b8;border-left-color:#4ade80}
+body.dark .sec-hdr.fluids{background:#15323d;color:#99e6f8;border-left-color:#22d3ee}
+body.dark .sec-hdr.other-cat{background:#2a1d3d;color:#ddd6fe;border-left-color:#a78bfa}
+body.dark .sec-badge{background:rgba(0,0,0,.28)}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h2>ICU Rounds Assistant</h2>
-    <small>Offline organizer for rounds · v19.2</small>
+    <small>Offline organizer for rounds · v19</small>
   </div>
   <div>
     <button class="g" onclick="toggleDark()" aria-label="Toggle dark mode">🌓</button>
@@ -260,8 +273,10 @@ window.addEventListener("error", function(e) {
   var d = document.createElement("div");
   d.style.cssText = "background:#fde8e7;color:#a3211b;padding:10px;font-size:13px;word-break:break-word;white-space:pre-wrap";
   var m = "Page error: " + e.message + " (" + String(e.filename || "").split("/").pop() + " line " + e.lineno + ":" + e.colno + ")";
-  try { if (e.error && e.error.stack) m += "\n" + String(e.error.stack).slice(0, 400); } catch (x) {}
-  d.textContent = m + "\n";
+  try { if (e.error && e.error.stack) m += "
+" + String(e.error.stack).slice(0, 400); } catch (x) {}
+  d.textContent = m + "
+";
   var b = document.createElement("button");
   b.textContent = "Save a copy of stored data";
   b.onclick = function() {
@@ -279,8 +294,7 @@ window.addEventListener("error", function(e) {
   };
   d.appendChild(b);
   document.body.insertBefore(d, document.body.firstChild);
-});
-</script>
+});</script>
 
 <script>
 "use strict";
@@ -300,7 +314,7 @@ let data = [], active = null, bad = false;
 try {
   const s = localStorage.getItem(KEY);
   data = s ? JSON.parse(s) : [];
-  if (!Array.isArray(data)) throw new Error("Invalid data structure");
+  if (!Array.isArray(data)) throw 0;
   if (data.some(x => !x || typeof x !== "object" || Array.isArray(x))) {
     try { localStorage.setItem("icu_rounds_data_rawbackup", s); } catch (e) {}
     data = data.filter(x => x && typeof x === "object" && !Array.isArray(x));
@@ -429,7 +443,8 @@ const LISTS = {
     r: 1, days: 1, n: "Antibiotic", t: "Antimicrobials",
     f: [
       ["drug", "Antibiotic"], ["dose", "Dose"], ["route", "Route"], ["frequency", "Frequency"],
-      ["date", "Start date", "date"], ["indication", "Cause / source"], ["note", "Plan (stop or review date, levels)"]
+      ["date", "Start date", "date"], ["lastDose", "Last dose given", "datetime-local"],
+      ["indication", "Cause / source"], ["note", "Plan (stop or review date, levels)"]
     ]
   },
   cultures: {
@@ -531,6 +546,147 @@ const WCRIT = [
 
 const RENAL = /enoxaparin|dalteparin|fondaparinux|apixaban|rivaroxaban|dabigatran|vancomycin|gentamicin|amikacin|tobramycin|meropenem|imipenem|piperacillin|cefepime|ceftazidime|ciprofloxacin|levofloxacin|colistin|acyclovir|fluconazole|gabapentin|pregabalin|morphine|digoxin|metformin/i;
 
+
+const MED_CATEGORIES = [
+  "Antibiotics",
+  "Fluids",
+  "Vasopressors / Inotropes",
+  "Sedation / Analgesia",
+  "Anticoagulation",
+  "Electrolytes / Nutrition",
+  "Other"
+];
+
+function isAbxDrug(name) {
+  const s = String(name || "").trim();
+  if (!s) return false;
+  if (/\b(cillin|mycin|cycline|floxacin|cephalosporin|ceph|penem|carbapenem|sulbactam|tazobactam|clavulanate|metronidazole|vancomycin|linezolid|colistin|fluconazole|voriconazole|amphotericin|caspofungin|micafungin|acyclovir|cotrimoxazole|bactrim|aztreonam|rifampin|rifampicin|doxycycline|tigecycline)\b/i.test(s)) return true;
+  return ABXL.some(([re]) => new RegExp("(?:^|[^a-z])(?:" + re + ")(?:$|[^a-z])", "i").test(s));
+}
+
+function freqHours(freq) {
+  const f = String(freq || "").trim().toLowerCase();
+  if (!f) return null;
+  const qm = f.match(/q\s*(\d{1,2})\s*h/);
+  if (qm) return Math.max(1, parseInt(qm[1], 10));
+  if (/\b(od|daily|once daily|q24h|every 24)\b/.test(f)) return 24;
+  if (/\b(bd|bid|twice daily|q12h|every 12)\b/.test(f)) return 12;
+  if (/\b(tds|tid|three times daily|q8h|every 8)\b/.test(f)) return 8;
+  if (/\b(qid|four times daily|q6h|every 6)\b/.test(f)) return 6;
+  if (/\bstat\b/.test(f)) return 1;
+  return null;
+}
+
+function abxPassWarnings(p) {
+  const warns = [];
+  const allAbx = [
+    ...(p.abx || []).filter(x => x && x.drug),
+    ...(p.meds || []).filter(m => m && m.drug && (m.category === "Antibiotics" || isAbxDrug(m.drug)))
+  ];
+  const seen = new Set();
+  for (const item of allAbx) {
+    const key = String(item.drug).trim().toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const interval = freqHours(item.frequency);
+    let refTime = null;
+    let sourceLabel = "";
+    if (item.lastDose) {
+      refTime = new Date(item.lastDose);
+      sourceLabel = "last dose";
+    } else if (item.date) {
+      refTime = new Date(item.date + (item.time ? "T" + item.time : "T08:00"));
+      sourceLabel = "start/scheduled time";
+    }
+    if (refTime && !isNaN(refTime.getTime())) {
+      const elapsedHrs = (Date.now() - refTime.getTime()) / 36e5;
+      if (interval && elapsedHrs > interval) {
+        const overdueHrs = (elapsedHrs - interval).toFixed(1);
+        warns.push(`⚠ Pass time overdue: ${item.drug} (${item.frequency || interval + "h"}) is ~${overdueHrs} h past expected pass interval (from ${sourceLabel}).`);
+      } else if (!interval && elapsedHrs >= 24) {
+        warns.push(`⚠ Antibiotic pass/review check: ${item.drug} has been running for ${Math.floor(elapsedHrs)} h from ${sourceLabel} — verify due dose & pass time.`);
+      }
+    } else if (!item.frequency) {
+      warns.push(`⚠ Pass time unverified: ${item.drug} has no dosing frequency set — confirm pass schedule.`);
+    }
+  }
+  return warns;
+}
+
+function syncAbxFromMed(p, med) {
+  if (!p || !med || !String(med.drug || "").trim()) return;
+  const shouldSync = med.category === "Antibiotics" || isAbxDrug(med.drug);
+  if (!shouldSync) return;
+  med.category = "Antibiotics";
+  const key = med.drug.trim().toLowerCase();
+  let target = (p.abx || []).find(a => String(a.drug || "").trim().toLowerCase() === key);
+  if (!target) {
+    target = {
+      drug: med.drug.trim(),
+      dose: med.dose || "",
+      route: med.route || "",
+      frequency: med.frequency || "",
+      date: med.date || new Date().toISOString().slice(0, 10),
+      lastDose: med.lastDose || "",
+      indication: med.indication || "",
+      note: "",
+      editing: false
+    };
+    p.abx.push(target);
+  } else {
+    target.dose = med.dose || target.dose;
+    target.route = med.route || target.route;
+    target.frequency = med.frequency || target.frequency;
+    if (med.date) target.date = med.date;
+    if (med.lastDose) target.lastDose = med.lastDose;
+    if (med.indication) target.indication = med.indication;
+  }
+}
+
+function syncMedFromAbx(p, abxItem) {
+  if (!p || !abxItem || !String(abxItem.drug || "").trim()) return;
+  const key = abxItem.drug.trim().toLowerCase();
+  let target = (p.meds || []).find(m => String(m.drug || "").trim().toLowerCase() === key);
+  if (!target) {
+    target = {
+      drug: abxItem.drug.trim(),
+      category: "Antibiotics",
+      dose: abxItem.dose || "",
+      route: abxItem.route || "",
+      frequency: abxItem.frequency || "",
+      date: abxItem.date || new Date().toISOString().slice(0, 10),
+      lastDose: abxItem.lastDose || "",
+      indication: abxItem.indication || "",
+      renal: "",
+      editing: false
+    };
+    p.meds.push(target);
+  } else {
+    target.category = "Antibiotics";
+    target.dose = abxItem.dose || target.dose;
+    target.route = abxItem.route || target.route;
+    target.frequency = abxItem.frequency || target.frequency;
+    if (abxItem.date) target.date = abxItem.date;
+    if (abxItem.lastDose) target.lastDose = abxItem.lastDose;
+    if (abxItem.indication) target.indication = abxItem.indication;
+  }
+}
+
+function syncFluidFromMeds(p) {
+  if (!p) return;
+  const fluidMeds = (p.meds || []).filter(m => m && m.category === "Fluids");
+  if (!fluidMeds.length) return;
+  let totalMl = 0;
+  for (const m of fluidMeds) {
+    const txt = `${m.dose || ""} ${m.frequency || ""} ${m.indication || ""}`;
+    const mm = txt.match(/(\d+(?:\.\d+)?)\s*m[lL]/);
+    if (mm) totalMl += parseFloat(mm[1]);
+  }
+  if (totalMl > 0 && (!p.fluidIn || String(p.fluidIn).trim() === "")) {
+    p.fluidIn = String(totalMl);
+  }
+}
+
 function ensure(p) {
   if (!p || typeof p !== "object") return;
   if (typeof p.bed !== "string") p.bed = String(p.bed == null ? "" : p.bed);
@@ -556,15 +712,18 @@ function ensure(p) {
 
   p.meds.forEach(m => {
     if (!m || typeof m !== "object") return;
+    if (m.category === undefined) m.category = isAbxDrug(m.drug) ? "Antibiotics" : "Other";
     if (m.route === undefined) m.route = "";
     if (m.frequency === undefined) m.frequency = "";
     if (m.indication === undefined) m.indication = "";
+    if (m.lastDose === undefined) m.lastDose = "";
     if (m.editing === undefined) m.editing = false;
   });
   [...p.abx, ...p.anticoag].forEach(x => {
     if (!x || typeof x !== "object") return;
     if (x.route === undefined) x.route = "";
     if (x.frequency === undefined) x.frequency = "";
+    if (x.lastDose === undefined) x.lastDose = "";
     if (x.editing === undefined) x.editing = false;
   });
   p.lines.forEach(x => {
@@ -639,7 +798,9 @@ function editableEntriesHTML(name, heading = true) {
     return `<div class="med-row"><div class="med-summary"><span class="med-name">${esc(titleText)}</span><span class="med-details">${details || "Details not entered"}</span><button class="g sm" data-a="entryedit:${name}:${i}">Edit</button><button class="x sm" data-a="del:${name}:${i}" aria-label="Remove ${title.toLowerCase()}">×</button></div>${editor}</div>`;
   }).join("");
 
-  return `${heading ? `<h4>${esc(L.t)}</h4>` : ""}${top}${rows}<button data-a="add:${name}">+ Add ${title.toLowerCase()}</button>`;
+  const hdrClass = name === "abx" ? "sec-hdr abx" : "sec-hdr";
+  const passWarnHtml = name === "abx" ? abxPassWarnings(p).map(w => `<div class="al">${esc(w)}</div>`).join("") : "";
+  return `${heading ? `<div class="${hdrClass}"><span>${esc(L.t)}</span><span class="sec-badge">${arr.length}</span></div>` : ""}${passWarnHtml}${top}${rows}<button data-a="add:${name}">+ Add ${title.toLowerCase()}</button>`;
 }
 
 function cards(p) {
@@ -677,6 +838,18 @@ function cards(p) {
     `<h4>Recommendations</h4><div id="cvRec" class="out"></div>` +
     T("Additional cardiovascular notes", "cv", "area"));
 
+  const w = p.wean || {};
+  const weanBody = w.enabled
+    ? `<button class="g" data-a="wean:off">− Hide weaning check</button>` +
+      WCRIT.map((t, i) => `<label class="chk"><input type="checkbox" data-p="wean.c${i}"${w["c" + i] ? " checked" : ""}><span>${esc(t)}</span></label>`).join("") +
+      grid([
+        ["rr", "Spontaneous RR (/min)", "number"], ["vt", "Spontaneous VT (mL)", "number"],
+        ["sbt", "SBT result", "sel", ["", "Not done", "Passed", "Failed"]],
+        ["leak", "Cuff leak test", "sel", ["", "Not done", "Leak present", "No leak"]]
+      ], "wean") +
+      `<div id="wnOut" class="out"></div>`
+    : `<button data-a="wean:on">+ Weaning check</button><div id="wnOut" class="out" hidden></div>`;
+
   const RESP = S("🫁 Respiratory",
     grid([
       ["respSupport", "Respiratory support", "sel", ["", "Room air", "Oxygen (nasal cannula / mask)", "HFNC / NIV", "Ventilator"]],
@@ -685,7 +858,9 @@ function cards(p) {
     ]) +
     T("Auscultation notes", "ausc", "area") +
     T("Respiratory notes (mode, VT, RR, PEEP, FiO₂, P/F...)", "resp", "area") +
-    `<h4>Last CT chest (from Investigations)</h4><div id="ctChest" class="out"></div>`);
+    `<h4>Last CT chest (from Investigations)</h4><div id="ctChest" class="out"></div>` +
+    `<div class="sec-hdr"><span>Weaning check</span><span class="sec-badge">Optional</span></div>` +
+    weanBody);
 
   const VENT = S("🫁 Ventilator monitoring",
     T("Ventilator mode", "ventMode", "sel", ["", "VC", "PC", "SIMV-VC", "SIMV-PC", "PSV", "CPAP", "APRV", "Other"]) +
@@ -698,16 +873,6 @@ function cards(p) {
       ["ieRatio", "I:E ratio"]
     ]) +
     `<p class="small">Sex is set in the first card. If PaO₂ or FiO₂ are empty here, the ABG values are used.</p><div id="ventOut" class="out"></div>`);
-
-  const w = p.wean || {};
-  const WEAN = S("🫁 Weaning check",
-    WCRIT.map((t, i) => `<label class="chk"><input type="checkbox" data-p="wean.c${i}"${w["c" + i] ? " checked" : ""}><span>${esc(t)}</span></label>`).join("") +
-    grid([
-      ["rr", "Spontaneous RR (/min)", "number"], ["vt", "Spontaneous VT (mL)", "number"],
-      ["sbt", "SBT result", "sel", ["", "Not done", "Passed", "Failed"]],
-      ["leak", "Cuff leak test", "sel", ["", "Not done", "Leak present", "No leak"]]
-    ], "wean") +
-    `<div id="wnOut" class="out"></div>`);
 
   const ABD = S("🫃 Abdomen",
     grid([
@@ -749,7 +914,7 @@ function cards(p) {
     `<h4>Radiology</h4><div class="scroll">${I.radiology.map(radRow).join("")}</div><button data-a="addrad">+ Add radiology</button>` +
     T("Additional investigation notes", "labs", "area"));
 
-  const keys = [...new Set([...(p.trend || []).flatMap(e => Object.keys(e.v || {})), ...Object.keys(snap(p))])];
+  const keys = [...new Set([...(p.trend || []).flatMap(e => Object.keys(e.v)), ...Object.keys(snap(p))])];
   const TREND = S("📈 Trends",
     `<select id="trSel" aria-label="Trend parameter">${keys.map(k => `<option value="${esc(k)}"${k === (window._tr || keys[0]) ? " selected" : ""}>${esc(k)}</option>`).join("")}</select><button data-a="snap">Save snapshot now</button><div id="trOut" class="out"></div><p class="small">Snapshots are also saved by New day. The chart shows saved snapshots plus current values.</p>`);
 
@@ -794,7 +959,7 @@ function cards(p) {
 
   return [
     DX,
-    S("🩺 Examination", CNS + CV + RESP + VENT + WEAN + ABD + EXT, 1),
+    S("🩺 Examination", CNS + CV + RESP + VENT + ABD + EXT, 1),
     INF, LINES, INV, TREND, MEDS, ANTI, FLUID, CALC, SCORES_CARD, PLAN, CHECKLIST, SBAR_CARD
   ].join("");
 }
@@ -1072,15 +1237,45 @@ const mkList = p => {
   return out;
 };
 
+const catHeaderClass = cat => {
+  if (cat === "Antibiotics") return "sec-hdr abx";
+  if (cat === "Fluids") return "sec-hdr fluids";
+  if (cat === "Other") return "sec-hdr other-cat";
+  return "sec-hdr meds";
+};
+
+const renderMedRow = (m, i) => {
+  const details = [m.category, m.dose, m.route, m.frequency, m.indication].filter(Boolean).map(esc).join(" · ");
+  const editor = m.editing
+    ? `<div class="med-edit"><div class="med-grid">${[
+        ["drug", "Medication name"],
+        ["category", "Category", "sel", ["", ...MED_CATEGORIES]],
+        ["dose", "Dose"],
+        ["route", "Route"],
+        ["frequency", "Frequency"],
+        ["date", "Start date", "date"],
+        ["lastDose", "Last dose given", "datetime-local"],
+        ["indication", "Indication (optional)"]
+      ].map(f => fld(f, "meds." + i)).join("")}</div><button class="g sm" data-a="mededit:${i}">Done</button></div>`
+    : "";
+  return `<div class="med-row"><div class="med-summary"><span class="med-name">${esc(m.drug || "New medication")}</span><span class="med-details">${details || "Details not entered"}</span><button class="g sm" data-a="mededit:${i}">Edit</button><button class="x sm" data-a="del:meds:${i}" aria-label="Remove medication">×</button></div>${editor}</div>`;
+};
+
 const medsHTML = p => {
   const antibiotics = (p.abx || []).filter(x => x.drug || x.date || x.dose);
-  const abxHTML = `<h4>Antibiotics from Infection card</h4><p class="small">Read-only copy. Edit antibiotic details in the Infection card.</p>${antibiotics.length ? antibiotics.map(x => `<div class="abx-copy-row"><b>${esc(x.drug || "Antibiotic")}</b><span>${esc(x.date || "Start date not entered")}</span><span>${esc([x.dose, x.route, x.frequency].filter(Boolean).join(" ") || "Dose not entered")}</span></div>`).join("") : `<p class="small">No antibiotics entered in the Infection card.</p>`}`;
-  const meds = (p.meds || []).map((m, i) => {
-    const details = [m.dose, m.route, m.frequency, m.indication].filter(Boolean).map(esc).join(" · ");
-    const editor = m.editing ? `<div class="med-edit"><div class="med-grid">${[["drug", "Medication name"], ["dose", "Dose"], ["route", "Route"], ["frequency", "Frequency"], ["indication", "Indication (optional)"]].map(([k, l]) => fld([k, l], "meds." + i)).join("")}</div><button class="g sm" data-a="mededit:${i}">Done</button></div>` : "";
-    return `<div class="med-row"><div class="med-summary"><span class="med-name">${esc(m.drug || "New medication")}</span><span class="med-details">${details || "Details not entered"}</span><button class="g sm" data-a="mededit:${i}">Edit</button><button class="x sm" data-a="del:meds:${i}" aria-label="Remove medication">×</button></div>${editor}</div>`;
-  }).join("");
-  return abxHTML + `<h4>Other medications</h4>${meds}<button data-a="addmed">+ Add medication</button>`;
+  const abxWarns = abxPassWarnings(p).map(w => `<div class="al">${esc(w)}</div>`).join("");
+  const abxHTML = `<div class="sec-hdr abx"><span>Antibiotics (Synced with Infection)</span><span class="sec-badge">${antibiotics.length}</span></div>${abxWarns}${antibiotics.length ? antibiotics.map(x => `<div class="abx-copy-row"><b>${esc(x.drug || "Antibiotic")}</b><span>${esc(x.date || "Start date not entered")}</span><span>${esc([x.dose, x.route, x.frequency].filter(Boolean).join(" ") || "Dose not entered")}</span></div>`).join("") : `<p class="small">No antibiotics entered yet.</p>`}`;
+
+  const grouped = MED_CATEGORIES.filter(c => c !== "Antibiotics").map(cat => {
+    const indices = (p.meds || [])
+      .map((m, i) => ({ m, i }))
+      .filter(({ m }) => (m.category || (isAbxDrug(m.drug) ? "Antibiotics" : "Other")) === cat);
+    if (!indices.length) return "";
+    return `<div class="${catHeaderClass(cat)}"><span>${esc(cat)}</span><span class="sec-badge">${indices.length}</span></div>` + indices.map(({ m, i }) => renderMedRow(m, i)).join("");
+  }).filter(Boolean).join("");
+
+  const addCatSelect = `<label>New medication category<select id="sel_med_cat">${MED_CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("")}</select></label><button data-a="addmed">+ Add medication</button>`;
+  return abxHTML + grouped + `<div class="sec-hdr meds"><span>All medications & groups</span><span class="sec-badge">${(p.meds || []).length}</span></div>` + addCatSelect;
 };
 
 function acHTML(p) {
@@ -1243,6 +1438,7 @@ function infRecs(p) {
     R.push("For renal dose checks, enter age, weight (Fluid balance card), creatinine (mg/dL) and sex.");
   }
   if (age >= 65 && A.length) R.push("Age ≥65: creatinine can overestimate renal function; take care with nephrotoxic antibiotics.");
+  abxPassWarnings(p).forEach(w => R.push(w));
   return R;
 }
 
@@ -1447,7 +1643,7 @@ function snap(p) {
 }
 
 function trendHTML(p, key) {
-  const pts = (p.trend || []).filter(e => e && e.v && key in e.v).map(e => ({ l: e.t.slice(5, 16).replace("T", " "), v: e.v[key] }));
+  const pts = (p.trend || []).filter(e => key in e.v).map(e => ({ l: e.t.slice(5, 16).replace("T", " "), v: e.v[key] }));
   const cur = snap(p);
   if (key in cur) pts.push({ l: "now", v: cur[key] });
   if (pts.length < 2) return `<span class="small">Need at least two points. Save a snapshot or use New day to build the trend.</span>`;
@@ -1577,11 +1773,11 @@ function calcHTML(p) {
 /* ---------- Import case from text (rule-based, offline) ---------- */
 const LABPAT = {
   "Hb": "hb|hemoglobin|haemoglobin", "WBC": "wbc|tlc|white (?:blood )?cells?", "Plts": "plts?|platelets?",
-  "Na": "na\\+?|sodium", "K": "k\\+?|potassium", "Creat": "creat(?:inine)?|cr", "Urea": "urea|bun",
-  "Ca I": "(?:ionized|ionised)\\s*(?:ca|calcium)|ica|ca\\s*i", "Ca T": "(?:total\\s*)?calcium|ca(?!\\s*i)",
+  "Na": "na\+?|sodium", "K": "k\+?|potassium", "Creat": "creat(?:inine)?|cr", "Urea": "urea|bun",
+  "Ca I": "(?:ionized|ionised)\s*(?:ca|calcium)|ica|ca\s*i", "Ca T": "(?:total\s*)?calcium|ca(?!\s*i)",
   "Mg": "mg|magnesium", "Po4": "po4|phos(?:phate|phorus)?", "Alb": "alb(?:umin)?",
-  "Alt": "alt|sgpt", "Ast": "ast|sgot", "Bil D": "(?:direct|conj(?:ugated)?)\\s*bil(?:irubin)?|bil\\.?\\s*d",
-  "Bil T": "(?:total\\s*)?bilirubin|t\\.?\\s*bil|bil\\.?\\s*t",
+  "Alt": "alt|sgpt", "Ast": "ast|sgot", "Bil D": "(?:direct|conj(?:ugated)?)\s*bil(?:irubin)?|bil\.?\s*d",
+  "Bil T": "(?:total\s*)?bilirubin|t\.?\s*bil|bil\.?\s*t",
   "INR": "inr", "PT": "pt(?!t)", "PTT": "a?ptt", "CRP": "crp", "Tgen": "troponin|trop|tgen|hs-?tni|hs-?tnt"
 };
 const LCONV = {
@@ -1601,7 +1797,7 @@ const ABXL = [
   ["colistin", "Colistin"], ["amikacin", "Amikacin"], ["gentamicin", "Gentamicin"],
   ["azithromycin", "Azithromycin"], ["levofloxacin", "Levofloxacin"], ["ciprofloxacin", "Ciprofloxacin"],
   ["metronidazole", "Metronidazole"], ["clindamycin", "Clindamycin"],
-  ["augmentin|amoxicillin[- ]clav\\w*", "Amoxicillin-clavulanate"], ["ampicillin", "Ampicillin"],
+  ["augmentin|amoxicillin[- ]clav\w*", "Amoxicillin-clavulanate"], ["ampicillin", "Ampicillin"],
   ["imipenem", "Imipenem"], ["tigecycline", "Tigecycline"], ["fluconazole", "Fluconazole"],
   ["caspofungin|micafungin", "Echinocandin"], ["acyclovir", "Acyclovir"],
   ["doxycycline", "Doxycycline"], ["cotrimoxazole|bactrim", "Co-trimoxazole"]
@@ -1615,33 +1811,35 @@ const ACL = [
 ];
 const PRL = [
   ["norepinephrine|noradrenaline|noradrenalin|levophed", "Norepinephrine (Noradrenaline)"],
-  ["\\bepinephrine|\\badrenaline", "Epinephrine (Adrenaline)"], ["vasopressin", "Vasopressin"],
+  ["\bepinephrine|\badrenaline", "Epinephrine (Adrenaline)"], ["vasopressin", "Vasopressin"],
   ["dobutamine", "Dobutamine"], ["dopamine", "Dopamine"], ["phenylephrine", "Phenylephrine"], ["milrinone", "Milrinone"]
 ];
 const LNL = [
-  [/central (?:venous )?(?:line|catheter)|\bCVC\b|\bCVL\b/i, "CVC"],
-  [/arterial line|\ba-?line\b/i, "Arterial line"],
+  [/central (?:venous )?(?:line|catheter)| CVC | CVL /i, "CVC"],
+  [/arterial line| a-?line /i, "Arterial line"],
   [/dialysis catheter|permcath/i, "Dialysis catheter"],
-  [/foley|urinary catheter|\bIDC\b/i, "Urinary catheter"],
-  [/\bETT\b|endotracheal tube/i, "ETT"],
+  [/foley|urinary catheter| IDC /i, "Urinary catheter"],
+  [/ ETT |endotracheal tube/i, "ETT"],
   [/tracheostomy/i, "Tracheostomy"],
-  [/\bNGT\b|\bOGT\b|nasogastric|orogastric|\bng tube\b/i, "NG/OG tube"],
+  [/ NGT | OGT |nasogastric|orogastric| ng tube /i, "NG/OG tube"],
   [/chest drain|chest tube/i, "Chest drain"]
 ];
-const ORGX = /(klebsiella(?:\s+pneumoniae)?|e\.?\s*coli|escherichia\s+coli|pseudomonas(?:\s+aeruginosa)?|acinetobacter(?:\s+baumannii)?|\bmrsa\b|staph(?:ylococcus)?\s+aureus|enterococcus(?:\s+faecalis|\s+faecium)?|\bvre\b|streptococcus\s+\w+|candida(?:\s+\w+)?|enterobacter|proteus|stenotrophomonas|serratia|citrobacter)/i;
+const ORGX = /(klebsiella(?:\s+pneumoniae)?|e\.?\s*coli|escherichia\s+coli|pseudomonas(?:\s+aeruginosa)?|acinetobacter(?:\s+baumannii)?| mrsa |staph(?:ylococcus)?\s+aureus|enterococcus(?:\s+faecalis|\s+faecium)?| vre |streptococcus\s+\w+|candida(?:\s+\w+)?|enterobacter|proteus|stenotrophomonas|serratia|citrobacter)/i;
 const SPEC = [
-  [/blood cult(?:ure)?s?|blood cx|\bBC\b/i, "Blood"], [/sputum/i, "Sputum"],
-  [/tracheal aspirate/i, "Tracheal aspirate"], [/\bBAL\b|bronchoalveolar/i, "BAL"],
+  [/blood cult(?:ure)?s?|blood cx| BC /i, "Blood"], [/sputum/i, "Sputum"],
+  [/tracheal aspirate/i, "Tracheal aspirate"], [/ BAL |bronchoalveolar/i, "BAL"],
   [/urine cult(?:ure)?|urine cx/i, "Urine"], [/wound swab/i, "Wound swab"],
-  [/\bCSF\b/i, "CSF"], [/catheter tip/i, "Catheter tip"]
+  [/ CSF /i, "CSF"], [/catheter tip/i, "Catheter tip"]
 ];
 
 function parseCase(src) {
-  const T = String(src || "").replace(/\r/g, "").replace(/[–—]/g, "-"), I = [];
+  const T = String(src || "").replace(/
+/g, "").replace(/[–—]/g, "-"), I = [];
   const num = (re, t = T) => { const m = t.match(re); return m ? parseFloat(m[1]) : null; };
   const add = (label, fields = [], apply = null) => I.push({ label, fields, apply });
   const pick = (a, t = T) => { for (const [re, v] of a) if (re.test(t)) return v; return null; };
 
+  // Normalize dates like YYYY-MM-DD, DD/MM/YYYY, MM/DD/YYYY, or "Nov 20, 2026" to YYYY-MM-DD
   const MONTHS = {
     jan: "01", january: "01", feb: "02", february: "02", mar: "03", march: "03",
     apr: "04", april: "04", may: "05", jun: "06", june: "06", jul: "07", july: "07",
@@ -1651,9 +1849,9 @@ function parseCase(src) {
   const normDate = (raw) => {
     if (!raw) return "";
     const s = String(raw).trim();
-    let m = s.match(/\b(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/);
+    let m = s.match(/ (\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2}) /);
     if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
-    m = s.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})\b/);
+    m = s.match(/ (\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4}) /);
     if (m) {
       let a = parseInt(m[1], 10), b = parseInt(m[2], 10), yr = parseInt(m[3], 10);
       if (yr < 100) yr += 2000;
@@ -1664,34 +1862,43 @@ function parseCase(src) {
         return `${yr}-${String(mon).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
       }
     }
-    m = s.match(/\b([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/);
+    m = s.match(/ ([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4}) /);
     if (m && MONTHS[m[1].toLowerCase()]) {
       return `${m[3]}-${MONTHS[m[1].toLowerCase()]}-${m[2].padStart(2, "0")}`;
     }
-    m = s.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+),?\s+(\d{4})\b/);
+    m = s.match(/ (\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+),?\s+(\d{4}) /);
     if (m && MONTHS[m[2].toLowerCase()]) {
       return `${m[3]}-${MONTHS[m[2].toLowerCase()]}-${m[1].padStart(2, "0")}`;
     }
     return "";
   };
 
-  const secStop = "(?=\\n\\s*(?:bed(?:\\s*(?:no|number|label|#))?|patient(?:\\s*name)?|name|pt|age|sex|gender|doa|date\\s*of\\s*admission|adm(?:ission)?\\s*date|admitted|working\\s*diagnosis|dx|diagnosis|diagnoses|impression|assessment|past\\s*medical\\s*history|past\\s*history|pmh|comorbidities|known\\s*case\\s*of|kco|history\\s*of\\s*(?:present\\s*)?illness|hpi|presenting\\s*(?:history|illness)|chief\\s*complaint|events?|icu\\s*course|last\\s*24\\s*h(?:ours)?|overnight|physical\\s*exam(?:ination)?|exam(?:ination)?|vitals?|cns|neuro(?:logical)?|cvs|cardio(?:vascular)?|resp(?:iratory)?|vent(?:ilator)?|abdomen|abd|extremities|infection|sepsis|lines?|tubes?|investigations?|labs?|abg|arterial\\s*blood\\s*gas|radiology|imaging|cxr|ct|echo|medications?|meds|antibiotics?|abx|anticoag(?:ulation)?|cultures?|microbiology|fluid\\s*balance|plan|daily\\s*plan|recommendations?|management)\\s*[:\\-]|$)";
+  // Capture multi-line sections until the next recognized clinical header
+  const secStop = "(?=
+\s*(?:bed(?:\s*(?:no|number|label|#))?|patient(?:\s*name)?|name|pt|age|sex|gender|doa|date\s*of\s*admission|adm(?:ission)?\s*date|admitted|working\s*diagnosis|dx|diagnosis|diagnoses|impression|assessment|past\s*medical\s*history|past\s*history|pmh|comorbidities|known\s*case\s*of|kco|history\s*of\s*(?:present\s*)?illness|hpi|presenting\s*(?:history|illness)|chief\s*complaint|events?|icu\s*course|last\s*24\s*h(?:ours)?|overnight|physical\s*exam(?:ination)?|exam(?:ination)?|vitals?|cns|neuro(?:logical)?|cvs|cardio(?:vascular)?|resp(?:iratory)?|vent(?:ilator)?|abdomen|abd|extremities|infection|sepsis|lines?|tubes?|investigations?|labs?|abg|arterial\s*blood\s*gas|radiology|imaging|cxr|ct|echo|medications?|meds|antibiotics?|abx|anticoag(?:ulation)?|cultures?|microbiology|fluid\s*balance|plan|daily\s*plan|recommendations?|management)\s*[:\-]|$)";
   const secVal = (hdrRe) => {
-    const rx = new RegExp("(?:^|\\n|\\|)\\s*(?:" + hdrRe + ")\\s*[:\\-]\\s*([\\s\\S]+?)" + secStop, "i");
+    const rx = new RegExp("(?:^|
+|\|)\s*(?:" + hdrRe + ")\s*[:\-]\s*([\s\S]+?)" + secStop, "i");
     const mm = T.match(rx);
     return mm ? mm[1].trim() : "";
   };
 
-  let m = T.match(/(?:^|\n|\|)\s*(?:patient\s*name|pt\s*name|name|pt)\s*[:\-]\s*([^\n|]+)/i);
-  let ptName = m ? m[1].replace(/\s*(?:,|age\b|\d{1,3}\s*(?:y\/o|yo|yrs?|years?|\bM\b|\bF\b)).*$/i, "").trim() : "";
+  // 1. Patient name & bed name
+  let m = T.match(/(?:^|
+|\|)\s*(?:patient\s*name|pt\s*name|name|pt)\s*[:\-]\s*([^
+|]+)/i);
+  let ptName = m ? m[1].replace(/\s*(?:,|age |\d{1,3}\s*(?:y\/o|yo|yrs?|years?|M |F )).*$/i, "").trim() : "";
   if (!ptName) {
-    const firstLine = (T.split("\n").map(x => x.trim()).find(Boolean) || "");
-    const leadName = firstLine.match(/^(?:bed\s*[\w-]+\s*[:\-|]\s*)?([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,3})(?=\s*[,|\-\(]|\s+\d{1,3}\s*(?:y\/o|yo|yrs?|years?|\bM\b|\bF\b|male|female))/);
-    if (leadName && !/^(working|past|history|diagnosis|patient|admitted|sepsis|acute|chronic|severe|icu|bed|age|sex|date|exam|plan|labs|abg)\b/i.test(leadName[1])) {
+    const firstLine = (T.split("
+").map(x => x.trim()).find(Boolean) || "");
+    const leadName = firstLine.match(/^(?:bed\s*[\w-]+\s*[:\-|]\s*)?([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,3})(?=\s*[,|\-\(]|\s+\d{1,3}\s*(?:y\/o|yo|yrs?|years?|M |F |male|female))/);
+    if (leadName && !/^(working|past|history|diagnosis|patient|admitted|sepsis|acute|chronic|severe|icu|bed|age|sex|date|exam|plan|labs|abg) /i.test(leadName[1])) {
       ptName = leadName[1].trim();
     }
   }
-  const bedRaw = T.match(/(?:^|\n|\|)\s*(?:bed(?:\s*(?:no|number|label|#))?|icu\s*bed)\s*[:\-]\s*([^\n|]+)/i);
+  const bedRaw = T.match(/(?:^|
+|\|)\s*(?:bed(?:\s*(?:no|number|label|#))?|icu\s*bed)\s*[:\-]\s*([^
+|]+)/i);
   const bedTag = bedRaw ? bedRaw[1].trim() : "";
   const combinedBed = ptName && bedTag && !ptName.toLowerCase().includes(bedTag.toLowerCase())
     ? `${bedTag} - ${ptName}`
@@ -1701,15 +1908,18 @@ function parseCase(src) {
     add("Bed / Patient name: " + combinedBed, [["bed", combinedBed]]);
   }
 
-  const ageVal = secVal("age") || ((T.match(/(?:^|\n|\|)\s*age\s*[:\-]\s*([^\n|]+)/i) || [])[1] || "");
-  const age = num(/\b(\d{1,3})\s*(?:[- ]?(?:y\/o|yo|y\.o\.?|yrs?|years?)(?:[- ]?old)?\b)?/i, ageVal)
-    ?? num(/(\d{1,3})\s*[- ]?(?:y\/o|yo|y\.o\.?|yrs?|years?)(?:[- ]?old)?\b/i)
-    ?? num(/\bage\s*[:=]?\s*(\d{1,3})\b/i);
+  // 2. Age & Sex
+  const ageVal = secVal("age") || ((T.match(/(?:^|
+|\|)\s*age\s*[:\-]\s*([^
+|]+)/i) || [])[1] || "");
+  const age = num(/ (\d{1,3})\s*(?:[- ]?(?:y\/o|yo|y\.o\.?|yrs?|years?)(?:[- ]?old)? )?/i, ageVal)
+    ?? num(/(\d{1,3})\s*[- ]?(?:y\/o|yo|y\.o\.?|yrs?|years?)(?:[- ]?old)? /i)
+    ?? num(/ age\s*[:=]?\s*(\d{1,3}) /i);
   if (age > 0 && age < 120) add("Age " + age + " y", [["age", String(age)]]);
 
-  let sx = (T.match(/\b(male|female|woman|man)\b/i) || [])[1];
+  let sx = (T.match(/ (male|female|woman|man) /i) || [])[1];
   if (!sx) {
-    const sm = T.match(/(?:sex|gender)\s*[:\-]?\s*(male|female|woman|man|\b[MF]\b)/i) || T.match(/\d{1,3}\s*(?:y\/o|yo|yrs?|years?(?:\s*old)?)?\s*[,-]?\s*([MF])\b/);
+    const sm = T.match(/(?:sex|gender)\s*[:\-]?\s*(male|female|woman|man| [MF] )/i) || T.match(/\d{1,3}\s*(?:y\/o|yo|yrs?|years?(?:\s*old)?)?\s*[,-]?\s*([MF]) /);
     sx = sm && (sm[1].toUpperCase() === "M" ? "male" : sm[1].toUpperCase() === "F" ? "female" : sm[1]);
   }
   if (sx) {
@@ -1717,62 +1927,67 @@ function parseCase(src) {
     add("Sex: " + sx, [["ventSex", sx]]);
   }
 
-  const admSec = secVal("(?:date\\s*of\\s*admission|adm(?:ission)?\\s*date|\\bDOA\\b|admitted(?:\\s*on|\\s*date)?)");
+  // 3. Date of admission
+  const admSec = secVal("(?:date\s*of\s*admission|adm(?:ission)?\s*date|\bDOA\b|admitted(?:\s*on|\s*date)?)");
   let admDate = normDate(admSec);
   if (!admDate) {
-    const admMatch = T.match(/(?:date\s*of\s*admission|adm(?:ission)?\s*date|\bDOA\b|admitted\s*(?:on|date)?)\s*[:\-]?\s*([A-Za-z0-9\/\-\s,]{6,25})/i);
+    const admMatch = T.match(/(?:date\s*of\s*admission|adm(?:ission)?\s*date| DOA |admitted\s*(?:on|date)?)\s*[:\-]?\s*([A-Za-z0-9\/\-\s,]{6,25})/i);
     if (admMatch) admDate = normDate(admMatch[1]);
   }
   if (admDate) add("Admission " + admDate, [["admissionDate", admDate]]);
 
-  const wt = num(/(?:wt|weight)?\s*[:=]?\s*(\d{2,3}(?:\.\d+)?)\s*kg\b/i), ht = num(/(?:ht|height)?\s*[:=]?\s*(\d{3})\s*cm\b/i);
+  const wt = num(/(?:wt|weight)?\s*[:=]?\s*(\d{2,3}(?:\.\d+)?)\s*kg /i), ht = num(/(?:ht|height)?\s*[:=]?\s*(\d{3})\s*cm /i);
   if (wt > 30 && wt < 300) add("Weight " + wt + " kg", [["weight", String(wt)]]);
   if (ht > 100 && ht < 230) add("Height " + ht + " cm", [["heightCm", String(ht)]]);
 
-  const dxFull = secVal("(?:working\\s+)?(?:dx|diagnosis|diagnoses|impression|assessment)");
+  // 4. Diagnosis, PMH, HPI, Events
+  const dxFull = secVal("(?:working\s+)?(?:dx|diagnosis|diagnoses|impression|assessment)");
   if (dxFull) add("Diagnosis: " + dxFull.replace(/\s+/g, " ").slice(0, 70), [["diagnosis", dxFull]]);
   else {
-    const firstLine = (T.split("\n").map(x => x.trim()).find(Boolean) || "");
+    const firstLine = (T.split("
+").map(x => x.trim()).find(Boolean) || "");
     const afterDemo = firstLine.replace(/^(?:bed\s*[\w-]+\s*[:\-|]?\s*)?(?:[A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,3}\s*[,|\-]?\s*)?\d{1,3}\s*[- ]?(?:y\/o|yo|y\.o\.?|yrs?|years?)(?:[- ]?old)?\s*(?:male|female|woman|man|[MF])?\s*(?:with|admitted (?:with|for)|,|-|:)?\s*/i, "").trim();
-    if (afterDemo && afterDemo.length >= 4 && afterDemo.length < 180 && !/^(bp|hr|temp|spo2|ph|na|k|hb|wbc)\b/i.test(afterDemo)) {
+    if (afterDemo && afterDemo.length >= 4 && afterDemo.length < 180 && !/^(bp|hr|temp|spo2|ph|na|k|hb|wbc) /i.test(afterDemo)) {
       add("Diagnosis (from summary): " + afterDemo.slice(0, 70), [["diagnosis", afterDemo]]);
     }
   }
 
-  const pmhFull = secVal("(?:past\\s*medical\\s*history|past\\s*history|\\bPMH\\b|comorbidities|known\\s*case\\s*of|\\bKCO\\b)");
+  const pmhFull = secVal("(?:past\s*medical\s*history|past\s*history|\bPMH\b|comorbidities|known\s*case\s*of|\bKCO\b)");
   if (pmhFull) add("Past medical history: " + pmhFull.replace(/\s+/g, " ").slice(0, 70), [["pastMedicalHistory", pmhFull.slice(0, 2000)]]);
 
-  let hpiFull = secVal("(?:history\\s*of\\s*(?:present\\s*)?illness|\\bHPI\\b|presenting\\s*(?:history|illness)|chief\\s*complaint)");
+  let hpiFull = secVal("(?:history\s*of\s*(?:present\s*)?illness|\bHPI\b|presenting\s*(?:history|illness)|chief\s*complaint)");
   if (!hpiFull) {
-    m = T.match(/(?:presented with|presenting with|\bc\/o\b|complaining of|admitted (?:with|for))\s*[:\-]?\s*([\s\S]+?)(?=\n\s*[A-Za-z][A-Za-z /]{1,30}\s*[:\-]|$)/i);
+    m = T.match(/(?:presented with|presenting with| c\/o |complaining of|admitted (?:with|for))\s*[:\-]?\s*([\s\S]+?)(?=
+\s*[A-Za-z][A-Za-z /]{1,30}\s*[:\-]|$)/i);
     if (m) hpiFull = m[0].trim();
   }
   if (hpiFull) add("History of present illness: " + hpiFull.replace(/\s+/g, " ").slice(0, 70), [["presentIllness", hpiFull.slice(0, 3000)]]);
 
-  const evFull = secVal("(?:events?(?:\\s*in\\s*(?:the\\s*)?last\\s*24\\s*h(?:ours)?)?|icu\\s*course|last\\s*24\\s*h(?:ours)?|overnight)");
+  const evFull = secVal("(?:events?(?:\s*in\s*(?:the\s*)?last\s*24\s*h(?:ours)?)?|icu\s*course|last\s*24\s*h(?:ours)?|overnight)");
   if (evFull) add("Events: " + evFull.replace(/\s+/g, " ").slice(0, 70), [["events", evFull.slice(0, 2000)]]);
 
-  const examSec = secVal("(?:physical\\s*exam(?:ination)?|exam(?:ination)?|vitals?|cns|neuro(?:logical)?|cvs|cardio(?:vascular)?|resp(?:iratory)?|abdomen|abd|extremities)");
+  // 5. Examination section & system-specific placement
+  const examSec = secVal("(?:physical\s*exam(?:ination)?|exam(?:ination)?|vitals?|cns|neuro(?:logical)?|cvs|cardio(?:vascular)?|resp(?:iratory)?|abdomen|abd|extremities)");
   const examPool = examSec || T;
 
-  m = T.match(/(?:\bbp\b|blood pressure)\s*[:=]?\s*(\d{2,3})\s*\/\s*(\d{2,3})/i);
+  m = T.match(/(?: bp |blood pressure)\s*[:=]?\s*(\d{2,3})\s*\/\s*(\d{2,3})/i);
   if (m) add(`BP ${m[1]}/${m[2]}`, [["cardio.vitals.sbp", m[1]], ["cardio.vitals.dbp", m[2]]]);
-  let v = num(/(?:\bhr\b|heart rate|pulse)\s*[:=]?\s*(\d{2,3})/i);
+  let v = num(/(?: hr |heart rate|pulse)\s*[:=]?\s*(\d{2,3})/i);
   if (v > 20 && v < 250) add("HR " + v, [["cardio.vitals.hr", String(v)]]);
-  v = num(/(?:temp(?:erature)?|\bT\b)\s*[:=]?\s*(\d{2,3}(?:\.\d)?)/i);
+  v = num(/(?:temp(?:erature)?| T)\s*[:=]?\s*(\d{2,3}(?:\.\d)?)/i);
   if (v >= 95 && v <= 108) add("Temp " + ((v - 32) * 5 / 9).toFixed(1) + " °C", [["temp", String(Math.round((v - 32) * 5 / 9 * 10) / 10)]]);
   else if (v >= 30 && v <= 43) add("Temp " + v + " °C", [["temp", String(v)]]);
-  v = num(/(?:spo2|spo₂|\bsats?\b|saturation|o2 sat)\s*[:=]?\s*(\d{2,3})/i);
+  v = num(/(?:spo2|spo₂| sats? |saturation|o2 sat)\s*[:=]?\s*(\d{2,3})/i);
   if (v >= 50 && v <= 100) add("SpO₂ " + v + "%", [["spo2", String(v)]]);
-  v = num(/\bcvp\s*[:=]?\s*(\d{1,2})/i);
+  v = num(/ cvp\s*[:=]?\s*(\d{1,2})/i);
   if (v !== null && v >= 0 && v < 40) add("CVP " + v, [["cardio.vitals.cvp", String(v)]]);
 
   const rh = pick([
-    [/atrial fibrillation|\bAF\b|afib/i, "Atrial fibrillation"],
+    [/atrial fibrillation| AF |afib/i, "Atrial fibrillation"],
     [/atrial flutter/i, "Atrial flutter"],
-    [/\bSVT\b/i, "SVT"],
+    [/ SVT /i, "SVT"],
     [/ventricular tachycardia/i, "VT"],
-    [/sinus rhythm|\bNSR\b/i, "Sinus rhythm"]
+    [/sinus rhythm| NSR /i, "Sinus rhythm"]
   ], examPool);
   if (rh) add("Rhythm: " + rh, [["cardio.vitals.rhythm", rh]]);
 
@@ -1782,7 +1997,7 @@ function parseCase(src) {
   const cvsSec = secVal("(?:cvs|cardio(?:vascular)?)");
   if (cvsSec) add("CVS exam: " + cvsSec.replace(/\s+/g, " ").slice(0, 60), [["cv", cvsSec.slice(0, 1500)]]);
 
-  const respSec = secVal("(?:resp(?:iratory)?|chest\\s*exam)");
+  const respSec = secVal("(?:resp(?:iratory)?|chest\s*exam)");
   if (respSec) add("Resp exam: " + respSec.replace(/\s+/g, " ").slice(0, 60), [["resp", respSec.slice(0, 1500)]]);
 
   const abdSec = secVal("(?:abdomen|abd)");
@@ -1797,13 +2012,13 @@ function parseCase(src) {
     });
   }
 
-  const vent = /intubat|ventilat|\bETT\b|\bPEEP\b|\bSIMV\b|\bPSV\b/i.test(T);
-  const rs = vent && /intubat|mechanically ventilated|on ventilator|invasive ventilation|\bETT\b/i.test(T)
+  const vent = /intubat|ventilat| ETT | PEEP | SIMV | PSV /i.test(T);
+  const rs = vent && /intubat|mechanically ventilated|on ventilator|invasive ventilation| ETT /i.test(T)
     ? "Ventilator"
     : pick([
-        [/\bHFNC\b|high[- ]flow|\bNIV\b|\bBiPAP\b/i, "HFNC / NIV"],
-        [/nasal cannula|face ?mask|\bNRB\b|non[- ]rebreather|venturi/i, "Oxygen (nasal cannula / mask)"],
-        [/room air|\bon RA\b/i, "Room air"]
+        [/ HFNC |high[- ]flow| NIV | BiPAP /i, "HFNC / NIV"],
+        [/nasal cannula|face ?mask| NRB |non[- ]rebreather|venturi/i, "Oxygen (nasal cannula / mask)"],
+        [/room air| on RA /i, "Room air"]
       ]);
   if (rs) add("Respiratory support: " + rs, [["respSupport", rs]]);
 
@@ -1818,22 +2033,22 @@ function parseCase(src) {
 
   if (vent) {
     const md = pick([
-      [/\bSIMV[- ]?PC\b/i, "SIMV-PC"], [/\bSIMV\b/i, "SIMV-VC"], [/\bPSV\b|pressure support/i, "PSV"],
-      [/\bCPAP\b/i, "CPAP"], [/\bAPRV\b/i, "APRV"],
-      [/\bPC(?:V)?\b|pressure control/i, "PC"], [/\bVC(?:V)?\b|volume control/i, "VC"]
+      [/ SIMV[- ]?PC /i, "SIMV-PC"], [/ SIMV /i, "SIMV-VC"], [/ PSV |pressure support/i, "PSV"],
+      [/ CPAP /i, "CPAP"], [/ APRV /i, "APRV"],
+      [/ PC(?:V)? |pressure control/i, "PC"], [/ VC(?:V)? |volume control/i, "VC"]
     ]);
     if (md) add("Vent mode " + md, [["ventMode", md]]);
     const S = (label, key, re, lo, hi) => {
       const x = num(re);
       if (x !== null && x >= lo && x <= hi) add(label + " " + x, [[key, String(x)]]);
     };
-    S("VT", "setVT", /(?:\bVT\b|tidal volume)\s*[:=]?\s*(\d{3})\b/i, 150, 1000);
-    S("PEEP", "setPEEP", /\bpeep\s*[:=]?\s*(\d{1,2})\b/i, 0, 30);
-    S("Set RR", "ventRate", /\b(?:set\s*)?RR\s*[:=]?\s*(\d{1,2})\b/i, 6, 40);
+    S("VT", "setVT", /(?: VT|tidal volume)\s*[:=]?\s*(\d{3}) /i, 150, 1000);
+    S("PEEP", "setPEEP", / peep\s*[:=]?\s*(\d{1,2}) /i, 0, 30);
+    S("Set RR", "ventRate", / (?:set\s*)?RR\s*[:=]?\s*(\d{1,2}) /i, 6, 40);
     S("Pplat", "plateauPressure", /(?:pplat|plateau(?: pressure)?)\s*[:=]?\s*(\d{1,2})/i, 5, 60);
-    S("Ppeak", "peakPressure", /(?:ppeak|peak(?: pressure)?|\bPIP\b)\s*[:=]?\s*(\d{1,2})/i, 5, 80);
-    S("Pressure support", "pressureSupport", /\b(?:PS|pressure support)\s*[:=]?\s*(\d{1,2})\b/i, 0, 30);
-    m = T.match(/\bI\s*:\s*E\s*[:=]?\s*(1\s*:\s*\d+(?:\.\d)?)/i);
+    S("Ppeak", "peakPressure", /(?:ppeak|peak(?: pressure)?| PIP )\s*[:=]?\s*(\d{1,2})/i, 5, 80);
+    S("Pressure support", "pressureSupport", /(?: PS|pressure support)\s*[:=]?\s*(\d{1,2}) /i, 0, 30);
+    m = T.match(/ I\s*:\s*E\s*[:=]?\s*(1\s*:\s*\d+(?:\.\d)?)/i);
     if (m) add("I:E " + m[1].replace(/\s+/g, ""), [["ieRatio", m[1].replace(/\s+/g, "")]]);
   }
 
@@ -1843,17 +2058,17 @@ function parseCase(src) {
     if (f2 >= 21 && f2 <= 100) add("FiO₂ " + f2 + "%", [["fio2Percent", String(f2)], ["investigations.abg.FiO2", String(f2)]]);
   }
 
-  const abgSec = secVal("(?:abg|arterial\\s*blood\\s*gas)") || T;
+  const abgSec = secVal("(?:abg|arterial\s*blood\s*gas)") || T;
   const A = (label, key, re, lo, hi) => {
     const x = num(re, abgSec) ?? num(re, T);
     if (x !== null && x >= lo && x <= hi) add("ABG " + label + " " + x, [["investigations.abg." + key, String(x)]]);
   };
-  A("pH", "pH", /\bpH\s*[:=]?\s*([67]\.\d{1,3})/i, 6.5, 7.9);
+  A("pH", "pH", / pH\s*[:=]?\s*([67]\.\d{1,3})/i, 6.5, 7.9);
   A("PaCO₂", "PaCO2", /(?:^|[^a-z])(?:paco2|pco2|paco₂|pco₂)\s*[:=]?\s*(\d{1,3}(?:\.\d)?)/i, 10, 150);
   A("HCO₃⁻", "HCO3", /(?:hco3-?|bicarb(?:onate)?)\s*[:=]?\s*(\d{1,2}(?:\.\d)?)/i, 3, 60);
   A("PaO₂", "PaO2", /(?:^|[^a-z])(?:pao2|po2|pao₂|po₂)\s*[:=]?\s*(\d{2,3}(?:\.\d)?)/i, 20, 600);
   A("Lactate", "Lactate", /(?:lactate|lac)\s*[:=]?\s*(\d{1,2}(?:\.\d)?)/i, 0.1, 30);
-  A("Cl⁻", "Cl", /\bcl-?\s*[:=]?\s*(\d{2,3})\b/i, 70, 140);
+  A("Cl⁻", "Cl", / cl-?\s*[:=]?\s*(\d{2,3}) /i, 70, 140);
   let abgFi = num(/fio2\s*[:=]?\s*(\d+(?:\.\d+)?)/i, abgSec);
   if (abgFi > 0) {
     if (abgFi <= 1) abgFi *= 100;
@@ -1861,9 +2076,9 @@ function parseCase(src) {
   }
 
   const today = new Date().toISOString().slice(0, 10);
-  const cleanedLabs = T.replace(/\d+(?:\.\d+)?\s*(?:mg|g|mcg|µg|ug|ml|units?|iu)\b(?!\/\s*d?l\b)/gi, " ");
+  const cleanedLabs = T.replace(/\d+(?:\.\d+)?\s*(?:mg|g|mcg|µg|ug|ml|units?|iu) (?!\/\s*d?l )/gi, " ");
   for (const [name, pat] of Object.entries(LABPAT)) {
-    const mm = cleanedLabs.match(new RegExp("(?:^|[^a-z])(?:" + pat + ")(?:\\s*[:=]?)?\\s*(\\d+(?:\\.\\d+)?)", "i"));
+    const mm = cleanedLabs.match(new RegExp("(?:^|[^a-z])(?:" + pat + ")(?:\s*[:=]?\s*)(\d+(?:\.\d+)?)", "i"));
     if (!mm) continue;
     let x = parseFloat(mm[1]), note = "";
     const cv = LCONV[name] && LCONV[name](x);
@@ -1895,13 +2110,13 @@ function parseCase(src) {
   v = num(/(?:pct|procalcitonin)\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
   if (v > 0) add("Procalcitonin " + v, [["sepsisM.Procalcitonin elevated", true], ["sepsisMarkerValues.0", String(v)]]);
 
-  m = T.match(/\bE\s*([1-4])\s*[,\/ ]?\s*V\s*([1-5])\s*[,\/ ]?\s*M\s*([1-6])\b/i);
+  m = T.match(/E\s*([1-4])\s*[,\/ ]?\s*V\s*([1-5])\s*[,\/ ]?\s*M\s*([1-6])/i);
   if (m) add(`GCS E${m[1]} V${m[2]} M${m[3]}`, [["scores.gcsE", m[1]], ["scores.gcsV", m[2]], ["scores.gcsM", m[3]]]);
   else {
-    v = num(/\bGCS\s*[:=\/]?\s*(\d{1,2})\b/i);
+    v = num(/GCS\s*[:=\/]?\s*(\d{1,2}) /i);
     if (v >= 3 && v <= 15) add("GCS " + v + " (total only)", [["cns", "GCS " + v]]);
   }
-  v = num(/\bRASS\s*[:=]?\s*([+-]?\d)/i);
+  v = num(/RASS\s*[:=]?\s*([+-]?\d)/i);
   if (v !== null && v >= -5 && v <= 4) add("RASS " + v, [["scores.rass", String(v)]]);
 
   const sed = [
@@ -1910,10 +2125,10 @@ function parseCase(src) {
   ].filter(([r]) => r.test(T)).map(x => x[1]);
   if (sed.length) add("Sedation: " + sed.join(" + "), [["sedation", sed.length > 1 ? "Other / combination" : sed[0]]]);
 
-  const pu = /pupils?|\bperrl?\b/i.test(T) ? pick([
+  const pu = /pupils?|perr?l/i.test(T) ? pick([
     [/fixed.{0,15}dilated|dilated.{0,15}fixed/i, "Fixed and dilated"],
     [/pinpoint/i, "Pinpoint"], [/unequal|anisocoria/i, "Unequal"],
-    [/sluggish/i, "Equal, sluggish"], [/equal|\bperrl?\b/i, "Equal and reactive"]
+    [/sluggish/i, "Equal, sluggish"], [/equal| perr?l/i, "Equal and reactive"]
   ]) : null;
   if (pu) add("Pupils: " + pu, [["pupils", pu]]);
 
@@ -1932,18 +2147,23 @@ function parseCase(src) {
       if (over || !r.result) { r.result = mm[1].trim(); if (!r.date) r.date = today; }
     });
   };
-  rad("CT brain", /ct\s*(?:brain|head)\s*[:\-]\s*([^\n]+)/i);
-  rad("CT chest", /ct\s*(?:chest|thorax)\s*[:\-]\s*([^\n]+)/i);
-  rad("Echo", /echo(?:cardiogram)?\s*[:\-]\s*([^\n]+)/i);
-  rad("U/S", /(?:u\/s|ultrasound|usg)\s*[:\-]\s*([^\n]+)/i);
-  rad("CXR", /(?:cxr|chest x-?ray)\s*[:\-]\s*([^\n]+)/i);
+  rad("CT brain", /ct\s*(?:brain|head)\s*[:\-]\s*([^
+]+)/i);
+  rad("CT chest", /ct\s*(?:chest|thorax)\s*[:\-]\s*([^
+]+)/i);
+  rad("Echo", /echo(?:cardiogram)?\s*[:\-]\s*([^
+]+)/i);
+  rad("U/S", /(?:u\/s|ultrasound|usg)\s*[:\-]\s*([^
+]+)/i);
+  rad("CXR", /(?:cxr|chest x-?ray)\s*[:\-]\s*([^
+]+)/i);
 
-  v = num(/\b(?:lv)?ef\s*[:=]?\s*(\d{2})\s*%/i);
+  v = num(/ (?:lv)?ef\s*[:=]?\s*(\d{2})\s*%/i);
   if (v >= 5 && v <= 80) add("LVEF " + v + "%", [["cardio.echo.ef", String(v)], ["cardio.echo.enabled", true]]);
 
   const abdomen = pick([
     [/rigid/i, "Rigid"], [/guarding|rebound/i, "Guarding / rebound"],
-    [/^(?![\s\S]*non[- ]tender)[\s\S]*\btender\b/i, "Tender"],
+    [/^(?![\s\S]*non[- ]tender)[\s\S]* tender/i, "Tender"],
     [/distend|distension/i, "Distended"], [/soft and lax|soft abdomen/i, "Soft and lax"]
   ], examPool);
   if (abdomen) add("Abdomen: " + abdomen, [["palpation", abdomen]]);
@@ -1955,12 +2175,13 @@ function parseCase(src) {
   ], examPool);
   if (ext) add("Edema: " + ext, [["edema", ext]]);
 
-  const abxSec = secVal("(?:antibiotics?|antimicrobials?|\\babx\\b)");
+  // 6. Antibiotics with starting date extraction (explicit date or "day X" / "since ...")
+  const abxSec = secVal("(?:antibiotics?|antimicrobials?|\babx\b)");
   const abxPool = abxSec || T;
   const extractAbxDate = (snippet) => {
     const dt = normDate(snippet);
     if (dt) return dt;
-    const dayRel = snippet.match(/\b(?:day|d)\s*(\d{1,2})\b/i) || snippet.match(/\bfor\s+(\d{1,2})\s*(?:days?|d)\b/i);
+    const dayRel = snippet.match(/ (?:day|d)\s*(\d{1,2}) /i) || snippet.match(/ for\s+(\d{1,2})\s*(?:days?|d) /i);
     if (dayRel) {
       const dNum = Math.max(1, parseInt(dayRel[1], 10));
       const dObj = new Date(Date.now() - (dNum - 1) * 86400000);
@@ -1970,12 +2191,13 @@ function parseCase(src) {
   };
 
   for (const [re, drug] of ABXL) {
-    const am = abxPool.match(new RegExp("(?:^|[^a-z])(?:" + re + ")\\b([^\\n;]*)", "i"));
+    const am = abxPool.match(new RegExp("(?:^|[^a-z])(?:" + re + ")\b([^
+;]*)", "i"));
     if (!am) continue;
     const tail = am[1] || "";
-    const dm = tail.match(/\b(\d+(?:\.\d+)?\s*(?:g|mg|mcg|units?|iu))\b/i);
-    const rm = tail.match(/\b(IV|PO|IM|SC|inhaled)\b/i);
-    const fm = tail.match(/\b(q\d+h|OD|BD|TDS|QID|daily|twice daily|three times daily|stat)\b/i);
+    const dm = tail.match(/ (\d+(?:\.\d+)?\s*(?:g|mg|mcg|units?|iu)) /i);
+    const rm = tail.match(/ (IV|PO|IM|SC|inhaled) /i);
+    const fm = tail.match(/ (q\d+h|OD|BD|TDS|QID|daily|twice daily|three times daily|stat) /i);
     const startDate = extractAbxDate(tail) || extractAbxDate(am[0]);
     const dose = dm ? dm[1] : "", route = rm ? rm[1].toUpperCase() : "", frequency = fm ? fm[1] : "";
     add(`Antibiotic: ${drug}${dose ? " " + dose : ""}${startDate ? " (start " + startDate + ")" : ""}`, [], (p, over) => {
@@ -1996,7 +2218,8 @@ function parseCase(src) {
   });
 
   for (const [re, drug] of PRL) {
-    const pm = T.match(new RegExp("(?:^|[^a-z])(?:" + re + ")\\b([^\\n.;,]*)", "i"));
+    const pm = T.match(new RegExp("(?:^|[^a-z])(?:" + re + ")\b([^
+.;,]*)", "i"));
     if (!pm) continue;
     const tail = pm[1] || "";
     const dm = tail.match(/(\d+(?:\.\d+)?)\s*(mcg\/kg\/min|mcg\/min|mg\/hr|mcg\/hr|units\/min|units\/hr)?/i);
@@ -2015,10 +2238,13 @@ function parseCase(src) {
     }
   });
 
+  // 7. Cultures with organism, status, date, and susceptibilities
   const cxSec = secVal("(?:cultures?|microbiology)");
-  const cxPool = cxSec ? (cxSec + "\n" + T) : T;
+  const cxPool = cxSec ? (cxSec + "
+" + T) : T;
   for (const [re, type] of SPEC) {
-    const sm = cxPool.match(new RegExp("(?:^|[^a-z])(" + re.source + ")\\s*[:\\-]?\\s*([^\\n;]*)", "i"));
+    const sm = cxPool.match(new RegExp("(?:^|[^a-z])(" + re.source + ")\s*[:\-]?\s*([^
+;]*)", "i"));
     if (!sm) continue;
     const tail = (sm[2] || "").trim();
     const om = tail.match(ORGX);
@@ -2028,7 +2254,8 @@ function parseCase(src) {
     }
     const status = organism ? "Growth" : /no growth|negative|sterile/i.test(tail) ? "No growth" : "Pending";
     const cxDate = normDate(tail) || today;
-    const suscMatch = tail.match(/(?:sens(?:itive)?|susc(?:eptible)?|\bs\b)\s*[:\-]\s*([^;\n]+)/i);
+    const suscMatch = tail.match(/(?:sens(?:itive)?|susc(?:eptible)?|s)\s*[:\-]\s*([^;
+]+)/i);
     const susceptible = suscMatch ? suscMatch[1].trim().slice(0, 80) : "";
     add(`Culture: ${type}${organism ? " (" + organism + ")" : " [" + status + "]"}`, [], (p, over) => {
       const ex = p.cultures.find(x => x.type === type);
@@ -2043,10 +2270,11 @@ function parseCase(src) {
     });
   }
 
-  const planFull = secVal("(?:daily\\s*plans?|plans?|recommendations?|management)");
+  const planFull = secVal("(?:daily\s*plans?|plans?|recommendations?|management)");
   if (planFull) {
     const rawItems = planFull
-      .split(/\n+|(?<=\.)\s+(?=[A-Z0-9•\-*])|;\s+/)
+      .split(/
++|(?<=\.)\s+(?=[A-Z0-9•\-*])|;\s+/)
       .map(x => x.replace(/^[-*•\d.)\s]+/, "").trim())
       .filter(Boolean)
       .slice(0, 20);
@@ -2365,7 +2593,8 @@ function sbarText(p) {
     `Verify all values against the bedside chart.`
   ];
 
-  return outLines.filter((x, i, arr) => x !== "" && !(x === "" && arr[i - 1] === "")).join("\n");
+  return outLines.filter((x, i, arr) => x !== "" && !(x === "" && arr[i - 1] === "")).join("
+");
 }
 
 function makeSBAR() { if (!P()) return; $("sbar").value = sbarText(P()); persist(); }
@@ -2384,7 +2613,9 @@ function copyText(t) {
 }
 
 function showSheet() {
-  $("sheetTxt").textContent = data.map(p => sbarText(p)).join("\n\n");
+  $("sheetTxt").textContent = data.map(p => sbarText(p)).join("
+
+");
   $("sheet").hidden = false;
   $("sheet").scrollIntoView();
 }
@@ -2401,8 +2632,8 @@ function downloadJSON(obj, name) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 1000);
 }
-function exportOne() { if (P()) downloadJSON({ version: 19, exportedAt: new Date().toISOString(), patients: [P()] }, (P().bed || "patient") + "-icu-backup.json"); }
-function exportAll() { downloadJSON({ version: 19, exportedAt: new Date().toISOString(), patients: data }, "icu-rounds-backup.json"); }
+function exportOne() { if (P()) downloadJSON({ version: 18, exportedAt: new Date().toISOString(), patients: [P()] }, (P().bed || "patient") + "-icu-backup.json"); }
+function exportAll() { downloadJSON({ version: 18, exportedAt: new Date().toISOString(), patients: data }, "icu-rounds-backup.json"); }
 
 function importBackupFile(file) {
   const reader = new FileReader();
@@ -2572,6 +2803,16 @@ document.addEventListener("input", e => {
   if (!el || !el.dataset || !el.dataset.p || !P()) return;
   if (el.type === "checkbox" || el.tagName === "SELECT") return;
   setp(P(), el.dataset.p, el.value);
+  if (el.dataset.p.startsWith("meds.")) {
+    const idx = parseInt(el.dataset.p.split(".")[1], 10);
+    if (P().meds && P().meds[idx]) {
+      syncAbxFromMed(P(), P().meds[idx]);
+      syncFluidFromMeds(P());
+    }
+  } else if (el.dataset.p.startsWith("abx.")) {
+    const idx = parseInt(el.dataset.p.split(".")[1], 10);
+    if (P().abx && P().abx[idx]) syncMedFromAbx(P(), P().abx[idx]);
+  }
   persist();
   renderOutputs();
 });
@@ -2598,6 +2839,23 @@ document.addEventListener("change", e => {
     else renderOutputs();
   } else {
     setp(P(), path, el.value);
+    if (path.startsWith("meds.")) {
+      const idx = parseInt(path.split(".")[1], 10);
+      if (P().meds && P().meds[idx]) {
+        syncAbxFromMed(P(), P().meds[idx]);
+        syncFluidFromMeds(P());
+      }
+      persist();
+      draw();
+      return;
+    }
+    if (path.startsWith("abx.")) {
+      const idx = parseInt(path.split(".")[1], 10);
+      if (P().abx && P().abx[idx]) syncMedFromAbx(P(), P().abx[idx]);
+      persist();
+      draw();
+      return;
+    }
     persist();
     if (path === "calc.selected" || path === "ventSex") draw();
     else renderOutputs();
@@ -2612,11 +2870,21 @@ document.addEventListener("click", e => {
 
   if (act === "add") {
     addEntry(a1);
+    if (a1 === "abx" && p.abx.length) syncMedFromAbx(p, p.abx[p.abx.length - 1]);
+    persist();
+    draw();
   } else if (act === "del") {
     const idx = parseInt(a2, 10);
     const arr = ARR(p, a1);
     if (arr && arr[idx] !== undefined) {
       const [removed] = arr.splice(idx, 1);
+      if (a1 === "abx" && removed && removed.drug) {
+        const k = removed.drug.trim().toLowerCase();
+        p.meds = (p.meds || []).filter(m => !(String(m.drug || "").trim().toLowerCase() === k && (m.category === "Antibiotics" || isAbxDrug(m.drug))));
+      } else if (a1 === "meds" && removed && removed.drug && (removed.category === "Antibiotics" || isAbxDrug(removed.drug))) {
+        const k = removed.drug.trim().toLowerCase();
+        p.abx = (p.abx || []).filter(a => String(a.drug || "").trim().toLowerCase() !== k);
+      }
       toTrash({ kind: "item", bed: p.bed, x: a1, item: removed });
       persist();
       draw();
@@ -2636,8 +2904,15 @@ document.addEventListener("click", e => {
       persist();
       draw();
     }
+  } else if (act === "wean") {
+    p.wean = p.wean || {};
+    p.wean.enabled = (a1 === "on");
+    persist();
+    draw();
   } else if (act === "addmed") {
-    p.meds.push({ drug: "", dose: "", route: "", frequency: "", date: "", indication: "", renal: "", editing: true });
+    const catSel = $("sel_med_cat");
+    const chosenCat = (catSel && catSel.value) || "Other";
+    p.meds.push({ drug: "", category: chosenCat, dose: "", route: "", frequency: "", date: "", lastDose: "", indication: "", renal: "", editing: true });
     persist();
     draw();
   } else if (act === "addlab") {
@@ -2715,14 +2990,15 @@ document.addEventListener("click", e => {
   } else if (act === "prevsbar") {
     const last = (p.history || [])[p.history.length - 1];
     if (!last) { alert("No archived SBAR yet. Use New day to archive today's SBAR."); return; }
-    $("sbar").value = `Archived (${last.d}):\n\n${last.sbar}`;
+    $("sbar").value = `Archived (${last.d}):
+
+${last.sbar}`;
   }
 });
 
 /* ---------- Startup ---------- */
 renderList();
 renderTrash();
-if (data.length) openPatient(0);
-</script>
+if (data.length) openPatient(0);</script>
 </body>
 </html>
