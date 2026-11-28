@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <style>
-:root{--fs:15px}
+:root{--fs:15px;--sand-hl:#8f6d38;--sand-hl-dark:#dcb675}
 *{box-sizing:border-box}
 html{scroll-padding-top:8px}
 body{font-family:system-ui,Arial,sans-serif;background:#f2f5f7;color:#17212b;margin:0}
@@ -22,6 +22,7 @@ main{max-width:720px;margin:auto;padding:12px}
 section{background:#fff;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(18,48,71,.08)}
 h3{margin:0 0 8px}
 h4{margin:16px 0 6px;color:#123047;font-size:15px}
+.metric-hl{color:var(--sand-hl);font-weight:800}
 label{display:block;font-weight:600;font-size:calc(var(--fs) - 2px);margin-top:10px}
 input,textarea,select{width:100%;padding:10px;margin-top:4px;border:1px solid #bbb;border-radius:7px;font:inherit;font-size:var(--fs);background:#fff;color:#17212b}
 textarea{min-height:70px}
@@ -66,8 +67,9 @@ details[open]>summary::after{content:"−"}
 .med-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
 .med-grid label{min-width:0}
 .med-grid input,.med-grid select,.med-grid textarea{padding:7px;font-size:13px}
-.abx-copy-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(90px,auto) minmax(100px,1fr);gap:7px;align-items:center;padding:7px 9px;margin:5px 0;background:#eaf5fb;border-radius:7px;font-size:12px;color:#103954}
+.abx-copy-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(90px,auto) minmax(100px,1fr);gap:7px;align-items:center;padding:7px 9px;margin:5px 0;background:#f8f3e8;border:1px solid #e6d6b5;border-radius:7px;font-size:12px;color:#5f4820}
 .abx-copy-row b,.abx-copy-row span{overflow-wrap:anywhere}
+.abx-badge{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#f6e8c8;color:#7a581d}
 
 @media(max-width:420px){
   .g2,.med-grid,.calc-inputs{grid-template-columns:1fr}
@@ -138,7 +140,7 @@ pre{white-space:pre-wrap;font:13px/1.55 system-ui}
 .calc-select{margin:4px 0 10px}
 .calc-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 .calc-result{border:1px solid #c9dce8;border-left:5px solid #145b78;background:#eef6fa;border-radius:10px;padding:12px;margin-top:12px}
-.calc-result .calc-value{font-size:22px;font-weight:900;color:#103954;overflow-wrap:anywhere}
+.calc-result .calc-value{font-size:22px;font-weight:900;color:var(--sand-hl);overflow-wrap:anywhere}
 .calc-result .calc-rec{margin-top:8px;font-size:13px;line-height:1.5}
 
 .trash-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}
@@ -154,19 +156,21 @@ body.dark .med-row{background:#202d38;border-color:#3b4c5b}
 body.dark .med-summary .med-name{color:#b8e4ff}
 body.dark .med-summary .med-details{color:#b5c5d1}
 body.dark .med-edit{border-color:#3b4c5b}
-body.dark .abx-copy-row{background:#18394b;color:#d6efff}
+body.dark .abx-copy-row{background:#2c2416;border-color:#5c4928;color:var(--sand-hl-dark)}
+body.dark .abx-badge{background:#3c301c;color:var(--sand-hl-dark)}
 body.dark .warn{background:#3b3216;color:#ffe9a8}
 body.dark td,body.dark th{border-color:#2f3d4a}
 body.dark .small{color:#9fb0bf}
 body.dark .body details.sub>summary{background:#26384a;color:#e6edf3}
 body.dark .pt{border-color:#2a3744}
 body.dark h4{color:#9fd3f0}
+body.dark .metric-hl{color:var(--sand-hl-dark)}
 body.dark .abn{background:#4a1d1d!important;color:#ff8a80!important}
 body.dark .seg button{background:#26384a;color:#e6edf3}
 body.dark .seg button.on{background:#2b7a9c;color:#fff}
 body.dark .chip span{border-color:#46607a}
 body.dark .calc-result{background:#1b3342;border-color:#34566b}
-body.dark .calc-result .calc-value{color:#b8e4ff}
+body.dark .calc-result .calc-value{color:var(--sand-hl-dark)}
 body.dark .abg-name{background:#1d4a63;color:#d6efff}
 body.dark .abg-grid .abg-prev{background:#15202b}
 body.dark .med-details .entry-value{color:#b8e4ff}
@@ -176,7 +180,7 @@ body.dark .med-details .entry-value{color:#b8e4ff}
 <header>
   <div>
     <h2>ICU Rounds Assistant</h2>
-    <small>Offline organizer for rounds · v19.2</small>
+    <small>Offline organizer for rounds · v19.3</small>
   </div>
   <div>
     <button class="g" onclick="toggleDark()" aria-label="Toggle dark mode">🌓</button>
@@ -530,6 +534,172 @@ const WCRIT = [
 ];
 
 const RENAL = /enoxaparin|dalteparin|fondaparinux|apixaban|rivaroxaban|dabigatran|vancomycin|gentamicin|amikacin|tobramycin|meropenem|imipenem|piperacillin|cefepime|ceftazidime|ciprofloxacin|levofloxacin|colistin|acyclovir|fluconazole|gabapentin|pregabalin|morphine|digoxin|metformin/i;
+const ABX_NAME_RE = /\b(meropenem|imipenem|ertapenem|doripenem|piperacillin|tazobactam|ceftriaxone|cefepime|ceftazidime|cefazolin|cefuroxime|cefotaxime|vancomycin|teicoplanin|linezolid|daptomycin|colistin|polymyxin|amikacin|gentamicin|tobramycin|streptomycin|azithromycin|clarithromycin|erythromycin|levofloxacin|ciprofloxacin|moxifloxacin|metronidazole|clindamycin|amoxicillin|ampicillin|doxycycline|tigecycline|cotrimoxazole|trimethoprim|sulfamethoxazole|fluconazole|voriconazole|posaconazole|amphotericin|caspofungin|micafungin|anidulafungin|acyclovir|ganciclovir|antibiotic|antimicrobial|abx)\b/i;
+
+function isAntibioticEntry(m) {
+  if (!m || typeof m !== "object") return false;
+  if (m.isAntibiotic === true || m.isAntibiotic === "1") return true;
+  if (m.isAntibiotic === false || m.isAntibiotic === "0") return false;
+  const text = `${m.drug || ""} ${m.indication || ""}`.trim();
+  return ABX_NAME_RE.test(text);
+}
+
+function makeSyncId(prefix = "abx") {
+  return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+}
+
+function normNameKey(s) {
+  return String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function composeDoseSummary(entry) {
+  const parts = [entry.dose, entry.route, entry.frequency].map(x => String(x || "").trim()).filter(Boolean);
+  return parts.join(" ");
+}
+
+function splitDoseSummary(doseStr, existing = {}) {
+  const raw = String(doseStr || "").trim();
+  if (!raw) {
+    return {
+      dose: existing.dose || "",
+      route: existing.route || "",
+      frequency: existing.frequency || ""
+    };
+  }
+  const routeMatch = raw.match(/\b(IV|PO|IM|SC|IV\/PO|inhaled|neb)\b/i);
+  const freqMatch = raw.match(/\b(q\d+\s*h|q\d+h|OD|BD|TDS|QID|daily|once daily|twice daily|three times daily|four times daily|stat)\b/i);
+  let cleaned = raw;
+  if (routeMatch) cleaned = cleaned.replace(routeMatch[0], " ");
+  if (freqMatch) cleaned = cleaned.replace(freqMatch[0], " ");
+  cleaned = cleaned.replace(/\s*[·\/|,;-]+\s*$/g, "").replace(/\s{2,}/g, " ").trim();
+  return {
+    dose: cleaned || raw,
+    route: routeMatch ? routeMatch[1].toUpperCase() : (existing.route || ""),
+    frequency: freqMatch ? freqMatch[1] : (existing.frequency || "")
+  };
+}
+
+let _syncingAbx = false;
+
+function syncAntibiotics(p, source = "both") {
+  if (!p || typeof p !== "object" || _syncingAbx) return;
+  _syncingAbx = true;
+  try {
+    ensure(p);
+    p.abx = (p.abx || []).filter(x => x && typeof x === "object");
+    p.meds = (p.meds || []).filter(x => x && typeof x === "object");
+
+    p.abx.forEach(a => {
+      if (!a._syncId) a._syncId = makeSyncId("abx");
+    });
+
+    const abxMedEntries = p.meds.filter(m => isAntibioticEntry(m));
+    abxMedEntries.forEach(m => {
+      if (!m._syncId) m._syncId = makeSyncId("abx");
+      m.isAntibiotic = true;
+    });
+
+    const abxById = new Map(p.abx.map(a => [a._syncId, a]));
+    const medById = new Map(abxMedEntries.map(m => [m._syncId, m]));
+
+    if (source === "meds") {
+      // Medications -> Infection
+      const keptAbx = [];
+      for (const a of p.abx) {
+        if (medById.has(a._syncId)) {
+          const m = medById.get(a._syncId);
+          const parsed = splitDoseSummary(m.dose, a);
+          a.drug = m.drug || a.drug;
+          a.dose = parsed.dose;
+          a.route = parsed.route;
+          a.frequency = parsed.frequency;
+          if (m.date) a.date = m.date;
+          if (m.indication) a.indication = m.indication;
+          keptAbx.push(a);
+        } else {
+          // If an abx entry had a matching drug name in meds that is still present, keep; otherwise remove deleted med
+          const stillInMeds = abxMedEntries.some(m => normNameKey(m.drug) && normNameKey(m.drug) === normNameKey(a.drug));
+          if (stillInMeds) keptAbx.push(a);
+        }
+      }
+      p.abx = keptAbx;
+
+      for (const m of abxMedEntries) {
+        const drugKey = normNameKey(m.drug);
+        let targetAbx = abxById.get(m._syncId);
+        if (!targetAbx && drugKey) {
+          targetAbx = p.abx.find(a => normNameKey(a.drug) === drugKey);
+        }
+        const parsed = splitDoseSummary(m.dose, targetAbx || {});
+        if (targetAbx) {
+          targetAbx._syncId = m._syncId;
+          targetAbx.drug = m.drug || targetAbx.drug;
+          targetAbx.dose = parsed.dose;
+          targetAbx.route = parsed.route;
+          targetAbx.frequency = parsed.frequency;
+          if (m.date) targetAbx.date = m.date;
+          if (m.indication) targetAbx.indication = m.indication;
+        } else if (drugKey) {
+          p.abx.push({
+            _syncId: m._syncId,
+            drug: m.drug,
+            dose: parsed.dose,
+            route: parsed.route,
+            frequency: parsed.frequency,
+            date: m.date || "",
+            indication: m.indication || "",
+            note: "",
+            editing: false
+          });
+        }
+      }
+    } else if (source === "abx") {
+      // Infection -> Medications
+      p.meds = p.meds.filter(m => {
+        if (!isAntibioticEntry(m)) return true;
+        if (abxById.has(m._syncId)) return true;
+        const drugKey = normNameKey(m.drug);
+        return drugKey && p.abx.some(a => normNameKey(a.drug) === drugKey);
+      });
+
+      for (const a of p.abx) {
+        const drugKey = normNameKey(a.drug);
+        let targetMed = p.meds.find(m => m._syncId === a._syncId);
+        if (!targetMed && drugKey) {
+          targetMed = p.meds.find(m => isAntibioticEntry(m) && normNameKey(m.drug) === drugKey);
+        }
+        const combinedDose = composeDoseSummary(a);
+        if (targetMed) {
+          targetMed._syncId = a._syncId;
+          targetMed.isAntibiotic = true;
+          if (a.drug) targetMed.drug = a.drug;
+          if (combinedDose) targetMed.dose = combinedDose;
+          if (a.date) targetMed.date = a.date;
+          if (a.indication) targetMed.indication = a.indication;
+        } else if (drugKey) {
+          p.meds.push({
+            _syncId: a._syncId,
+            isAntibiotic: true,
+            drug: a.drug,
+            dose: combinedDose,
+            route: a.route || "",
+            frequency: a.frequency || "",
+            date: a.date || "",
+            indication: a.indication || "",
+            renal: "",
+            editing: false
+          });
+        }
+      }
+    } else {
+      syncAntibiotics(p, "abx");
+      _syncingAbx = false;
+      syncAntibiotics(p, "meds");
+    }
+  } finally {
+    _syncingAbx = false;
+  }
+}
 
 function ensure(p) {
   if (!p || typeof p !== "object") return;
@@ -560,6 +730,7 @@ function ensure(p) {
     if (m.frequency === undefined) m.frequency = "";
     if (m.indication === undefined) m.indication = "";
     if (m.editing === undefined) m.editing = false;
+    if (m.isAntibiotic === undefined) m.isAntibiotic = isAntibioticEntry(m);
   });
   [...p.abx, ...p.anticoag].forEach(x => {
     if (!x || typeof x !== "object") return;
@@ -588,6 +759,7 @@ function ensure(p) {
 function fld([k, l, t = "text", o], base) {
   const path = base ? base + "." + k : k;
   const v = getp(P(), path) ?? "";
+  if (t === "bool") return `<label class="chk"><input type="checkbox" data-p="${path}"${v ? " checked" : ""}><span>${esc(l)}</span></label>`;
   if (t === "area") return `<label>${esc(l)}<textarea data-p="${path}">${esc(v)}</textarea></label>`;
   if (t === "sel") return `<label>${esc(l)}<select data-p="${path}">${o.map(x => `<option value="${esc(x)}"${x === v ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label>`;
   return `<label>${esc(l)}<input data-p="${path}" type="${t}"${t === "number" ? ' step="any" inputmode="decimal"' : ""} value="${esc(v)}"></label>`;
@@ -634,9 +806,10 @@ function editableEntriesHTML(name, heading = true) {
   const rows = arr.map((it, i) => {
     const dayTag = L.days && it.date ? ` (Day ${dayN(it.date)})` : "";
     const titleText = (it[titleField] || `${title} ${i + 1}`) + dayTag;
+    const syncNote = name === "abx" && it.drug ? `<span class="abx-badge">Synced ↔ Meds</span>` : "";
     const details = summaryFields.map(k => it[k] ? `<span class="entry-part"><b>${fieldLabels[k] || k}:</b> <span class="entry-value">${esc(it[k])}</span></span>` : "").filter(Boolean).join("");
     const editor = it.editing ? `<div class="med-edit"><div class="med-grid">${L.f.map(f => fld(f, `${name}.${i}`)).join("")}</div><button class="g sm" data-a="entryedit:${name}:${i}">Done</button></div>` : "";
-    return `<div class="med-row"><div class="med-summary"><span class="med-name">${esc(titleText)}</span><span class="med-details">${details || "Details not entered"}</span><button class="g sm" data-a="entryedit:${name}:${i}">Edit</button><button class="x sm" data-a="del:${name}:${i}" aria-label="Remove ${title.toLowerCase()}">×</button></div>${editor}</div>`;
+    return `<div class="med-row"><div class="med-summary"><span class="med-name">${esc(titleText)}${syncNote}</span><span class="med-details">${details || "Details not entered"}</span><button class="g sm" data-a="entryedit:${name}:${i}">Edit</button><button class="x sm" data-a="del:${name}:${i}" aria-label="Remove ${title.toLowerCase()}">×</button></div>${editor}</div>`;
   }).join("");
 
   return `${heading ? `<h4>${esc(L.t)}</h4>` : ""}${top}${rows}<button data-a="add:${name}">+ Add ${title.toLowerCase()}</button>`;
@@ -664,7 +837,7 @@ function cards(p) {
 
   const CV = S("❤️ Cardiovascular",
     `<div id="cvOut" class="out"></div>` +
-    S("Vitals and hemodynamics", grid([
+    S("<span class='metric-hl'>BP · HR · MAP</span> — Vitals and hemodynamics", grid([
       ["sbp", "SBP (mmHg)", "number"], ["dbp", "DBP (mmHg)", "number"],
       ["hr", "Heart rate (bpm)", "number"], ["cvp", "CVP (mmHg)", "number"],
       ["targetMap", "MAP target (mmHg)", "number"],
@@ -1043,7 +1216,7 @@ function scoreCalc(p) {
 
 function scoreHTML(p) {
   const g = scoreCalc(p), s = p.scores || {}, nm = ["Respiratory", "Coagulation", "Liver", "Cardiovascular", "CNS", "Renal"];
-  return `GCS <b>${g.gcs ?? "—"}</b> · RASS <b>${esc(s.rass || "—")}</b><table><tr><th>SOFA</th><th>Points</th></tr>${g.parts.map((v, i) => `<tr><td>${nm[i]}</td><td>${v ?? "—"}</td></tr>`).join("")}<tr><td><b>Total</b></td><td><b>${g.total}</b>${g.n < 6 ? ` (partial: ${g.n}/6 scored)` : ""}</td></tr></table><p class="small">Auto-filled from P/F (ventilator mode counts as support), platelets, total bilirubin and creatinine (mg/dL), MAP, vasoactive doses in mcg/kg/min, and GCS. Missing data are not scored, so a partial total underestimates. Vasopressin, phenylephrine and milrinone are not scored.</p>`;
+  return `GCS <b class="metric-hl">${g.gcs ?? "—"}</b> · RASS <b class="metric-hl">${esc(s.rass || "—")}</b><table><tr><th>SOFA</th><th>Points</th></tr>${g.parts.map((v, i) => `<tr><td>${nm[i]}</td><td>${v ?? "—"}</td></tr>`).join("")}<tr><td><b>Total</b></td><td><b class="metric-hl">${g.total}</b>${g.n < 6 ? ` (partial: ${g.n}/6 scored)` : ""}</td></tr></table><p class="small">Auto-filled from P/F (ventilator mode counts as support), platelets, total bilirubin and creatinine (mg/dL), MAP, vasoactive doses in mcg/kg/min, and GCS. Missing data are not scored, so a partial total underestimates. Vasopressin, phenylephrine and milrinone are not scored.</p>`;
 }
 
 function ctLast(p, re) {
@@ -1058,7 +1231,7 @@ const ctBox = (p, re, l) => {
 };
 function gcsHTML(p) {
   const g = scoreCalc(p).gcs, s = p.scores || {};
-  return g === null ? "Select eye, verbal and motor responses to calculate." : `GCS <b>${g}</b> (E${s.gcsE} V${s.gcsV} M${s.gcsM})`;
+  return g === null ? "Select eye, verbal and motor responses to calculate." : `GCS <b class="metric-hl">${g}</b> (E${s.gcsE} V${s.gcsV} M${s.gcsM})`;
 }
 
 const mkList = p => {
@@ -1074,11 +1247,13 @@ const mkList = p => {
 
 const medsHTML = p => {
   const antibiotics = (p.abx || []).filter(x => x.drug || x.date || x.dose);
-  const abxHTML = `<h4>Antibiotics from Infection card</h4><p class="small">Read-only copy. Edit antibiotic details in the Infection card.</p>${antibiotics.length ? antibiotics.map(x => `<div class="abx-copy-row"><b>${esc(x.drug || "Antibiotic")}</b><span>${esc(x.date || "Start date not entered")}</span><span>${esc([x.dose, x.route, x.frequency].filter(Boolean).join(" ") || "Dose not entered")}</span></div>`).join("") : `<p class="small">No antibiotics entered in the Infection card.</p>`}`;
+  const abxHTML = `<h4><span class="metric-hl">Antibiotics</span> (synced with Infection card)</h4><p class="small">Changes in either Medications or Infection automatically stay in sync.</p>${antibiotics.length ? antibiotics.map(x => `<div class="abx-copy-row"><b>${esc(x.drug || "Antibiotic")}</b><span>${esc(x.date || "Start date not entered")}</span><span>${esc([x.dose, x.route, x.frequency].filter(Boolean).join(" ") || "Dose not entered")}</span></div>`).join("") : `<p class="small">No antibiotics entered yet. Add an antibiotic in Infection or check "Antibiotic" when adding/editing a medication below.</p>`}`;
   const meds = (p.meds || []).map((m, i) => {
+    const isAbx = isAntibioticEntry(m);
+    const badge = isAbx ? `<span class="abx-badge">Antibiotic · Synced</span>` : "";
     const details = [m.dose, m.route, m.frequency, m.indication].filter(Boolean).map(esc).join(" · ");
-    const editor = m.editing ? `<div class="med-edit"><div class="med-grid">${[["drug", "Medication name"], ["dose", "Dose"], ["route", "Route"], ["frequency", "Frequency"], ["indication", "Indication (optional)"]].map(([k, l]) => fld([k, l], "meds." + i)).join("")}</div><button class="g sm" data-a="mededit:${i}">Done</button></div>` : "";
-    return `<div class="med-row"><div class="med-summary"><span class="med-name">${esc(m.drug || "New medication")}</span><span class="med-details">${details || "Details not entered"}</span><button class="g sm" data-a="mededit:${i}">Edit</button><button class="x sm" data-a="del:meds:${i}" aria-label="Remove medication">×</button></div>${editor}</div>`;
+    const editor = m.editing ? `<div class="med-edit"><div class="med-grid">${[["drug", "Medication name"], ["dose", "Dose"], ["route", "Route"], ["frequency", "Frequency"], ["indication", "Indication (optional)"], ["isAntibiotic", "Antibiotic (syncs with Infection card)", "bool"]].map(([k, l, t]) => fld([k, l, t], "meds." + i)).join("")}</div><button class="g sm" data-a="mededit:${i}">Done</button></div>` : "";
+    return `<div class="med-row"><div class="med-summary"><span class="med-name">${esc(m.drug || "New medication")}${badge}</span><span class="med-details">${details || "Details not entered"}</span><button class="g sm" data-a="mededit:${i}">Edit</button><button class="x sm" data-a="del:meds:${i}" aria-label="Remove medication">×</button></div>${editor}</div>`;
   }).join("");
   return abxHTML + `<h4>Other medications</h4>${meds}<button data-a="addmed">+ Add medication</button>`;
 };
@@ -1418,6 +1593,7 @@ function restore(i) {
     }
     ensure(pt);
     ARR(pt, e.x).push(e.item);
+    if (e.x === "abx" || e.x === "meds") syncAntibiotics(pt, e.x);
   }
   trash.splice(i, 1);
   saveTrash();
@@ -1973,7 +2149,7 @@ function parseCase(src) {
     const am = abxPool.match(new RegExp("(?:^|[^a-z])(?:" + re + ")\\b([^\\n;]*)", "i"));
     if (!am) continue;
     const tail = am[1] || "";
-    const dm = tail.match(/\b(\d+(?:\.\d+)?\s*(?:g|mg|mcg|units?|iu))\b/i);
+    const dm = tail.match(/\b(\d+(?:\.\d+)?\s*(?:g|mg|mcg|µg|ug|units?|iu))\b/i);
     const rm = tail.match(/\b(IV|PO|IM|SC|inhaled)\b/i);
     const fm = tail.match(/\b(q\d+h|OD|BD|TDS|QID|daily|twice daily|three times daily|stat)\b/i);
     const startDate = extractAbxDate(tail) || extractAbxDate(am[0]);
@@ -1981,10 +2157,11 @@ function parseCase(src) {
     add(`Antibiotic: ${drug}${dose ? " " + dose : ""}${startDate ? " (start " + startDate + ")" : ""}`, [], (p, over) => {
       const existing = p.abx.find(x => (x.drug || "").toLowerCase() === drug.toLowerCase());
       if (!existing) {
-        p.abx.push({ drug, dose, route, frequency, date: startDate, indication: "", note: "", editing: false });
+        p.abx.push({ _syncId: makeSyncId("abx"), drug, dose, route, frequency, date: startDate, indication: "", note: "", editing: false });
       } else if (over && startDate) {
         existing.date = startDate;
       }
+      syncAntibiotics(p, "abx");
     });
   }
 
@@ -2107,7 +2284,7 @@ function renderOutputs() {
   put("ventOut", ventCalc(p));
   put("cvOut", (() => {
     const k = cardioCalc(p.cardio.vitals);
-    return `<b>Calculated hemodynamics</b><div class="r">MAP: <b>${k.map === null ? "—" : k.map.toFixed(1) + " mmHg"}</b> · Pulse pressure: <b>${k.pp === null ? "—" : k.pp.toFixed(0) + " mmHg"}</b> · Shock index: <b>${k.si === null ? "—" : k.si.toFixed(2)}</b></div>${k.al.map(x => `<div class="r a">⚠ ${esc(x)}</div>`).join("")}`;
+    return `<b class="metric-hl">Calculated hemodynamics</b><div class="r"><span class="metric-hl">MAP:</span> <b>${k.map === null ? "—" : k.map.toFixed(1) + " mmHg"}</b> · <span class="metric-hl">Pulse pressure:</span> <b>${k.pp === null ? "—" : k.pp.toFixed(0) + " mmHg"}</b> · <span class="metric-hl">Shock index:</span> <b>${k.si === null ? "—" : k.si.toFixed(2)}</b></div>${k.al.map(x => `<div class="r a">⚠ ${esc(x)}</div>`).join("")}`;
   })());
   put("cvRec", recList(cvRecs(p)));
   put("infRec", recList(infRecs(p)));
@@ -2116,7 +2293,7 @@ function renderOutputs() {
     const w = parseFloat(p.weight), h = parseFloat(p.duration), out = parseFloat(p.fluidOut), inn = parseFloat(p.fluidIn);
     const rate = w > 0 && h > 0 && out >= 0 ? out / (w * h) : null;
     const bal = Number.isFinite(inn) && Number.isFinite(out) ? inn - out : null;
-    return `<div class="r">Fluid balance: <b>${bal === null ? "—" : (bal > 0 ? "+" : "") + bal.toFixed(0) + " mL"}</b></div><div class="r">Urine output rate: <b>${rate === null ? "—" : rate.toFixed(2) + " mL/kg/h"}</b>${rate !== null && rate < 0.5 ? " · <span class='hi'>Below 0.5 mL/kg/h</span>" : ""}</div>`;
+    return `<div class="r"><span class="metric-hl">Fluid balance:</span> <b>${bal === null ? "—" : (bal > 0 ? "+" : "") + bal.toFixed(0) + " mL"}</b></div><div class="r"><span class="metric-hl">Urine output rate:</span> <b>${rate === null ? "—" : rate.toFixed(2) + " mL/kg/h"}</b>${rate !== null && rate < 0.5 ? " · <span class='hi'>Below 0.5 mL/kg/h</span>" : ""}</div>`;
   })());
   put("scoreOut", scoreHTML(p));
   put("recScores", recList(recScores(p).map(x => x[0] + ": " + x[1])));
@@ -2169,6 +2346,7 @@ function draw() {
   }
   const p = P();
   ensure(p);
+  syncAntibiotics(p, "both");
   $("rec").hidden = false;
   $("heading").textContent = p.bed || "Patient";
   $("jumpSel").innerHTML = data.map((q, i) => `<option value="${i}"${i === active ? " selected" : ""}>${esc(q.bed || "Bed " + (i + 1))}</option>`).join("");
@@ -2217,6 +2395,7 @@ function delPatient() {
 /* ---------- Refined SBAR Handout ---------- */
 function sbarText(p) {
   ensure(p);
+  syncAntibiotics(p, "both");
   const c = p.cardio, v = c.vitals, k = cardioCalc(v), pf = pfOf(p), g = scoreCalc(p), s = p.scores || {};
   const inn = parseFloat(p.fluidIn), out = parseFloat(p.fluidOut), w = parseFloat(p.weight), dur = parseFloat(p.duration);
   const bal = Number.isFinite(inn) && Number.isFinite(out) ? inn - out : null;
@@ -2415,6 +2594,7 @@ function importBackupFile(file) {
       incoming.forEach((p, i) => {
         if (!p || typeof p !== "object") return;
         ensure(p);
+        syncAntibiotics(p, "both");
         let bed = p.bed || "Imported " + (i + 1);
         if (data.some(q => q.bed === bed)) bed += " (imported " + (count + 1) + ")";
         p.bed = bed;
@@ -2454,6 +2634,7 @@ function applyParsedItems(p, items, overwrite) {
     }
     if (typeof it.apply === "function") it.apply(p, overwrite);
   });
+  syncAntibiotics(p, "both");
 }
 
 function resolveUniqueBed(baseName, excludeIdx = -1) {
@@ -2552,7 +2733,8 @@ function addEntry(name) {
     p.cardio.vasoactive.push({ drug, dose: "", unit: "mcg/kg/min", trend: "Stable", targetMap: "", lastAdjustment: "", response: "" });
     sel.value = "";
   } else if (name === "abx") {
-    p.abx.push({ drug: "", dose: "", route: "", frequency: "", date: "", indication: "", note: "", editing: true });
+    p.abx.push({ _syncId: makeSyncId("abx"), drug: "", dose: "", route: "", frequency: "", date: "", indication: "", note: "", editing: true });
+    syncAntibiotics(p, "abx");
   } else if (name === "lines") {
     p.lines.push({ type: "", site: "", size: "", date: "", time: "", note: "", editing: true });
   } else if (name === "cultures") {
@@ -2566,12 +2748,19 @@ function addEntry(name) {
   draw();
 }
 
+function afterPathEdit(p, path) {
+  if (path.startsWith("abx.")) syncAntibiotics(p, "abx");
+  else if (path.startsWith("meds.")) syncAntibiotics(p, "meds");
+}
+
 /* ---------- Delegated input & click listeners ---------- */
 document.addEventListener("input", e => {
   const el = e.target;
   if (!el || !el.dataset || !el.dataset.p || !P()) return;
   if (el.type === "checkbox" || el.tagName === "SELECT") return;
-  setp(P(), el.dataset.p, el.value);
+  const p = P();
+  setp(p, el.dataset.p, el.value);
+  afterPathEdit(p, el.dataset.p);
   persist();
   renderOutputs();
 });
@@ -2590,16 +2779,19 @@ document.addEventListener("change", e => {
     return;
   }
   if (!el.dataset || !el.dataset.p || !P()) return;
+  const p = P();
   const path = el.dataset.p;
   if (el.type === "checkbox") {
-    setp(P(), path, el.checked);
+    setp(p, path, el.checked);
+    afterPathEdit(p, path);
     persist();
-    if (path.startsWith("sepsisM.") || path.startsWith("plans.")) draw();
+    if (path.startsWith("sepsisM.") || path.startsWith("plans.") || path.startsWith("meds.") || path.startsWith("abx.")) draw();
     else renderOutputs();
   } else {
-    setp(P(), path, el.value);
+    setp(p, path, el.value);
+    afterPathEdit(p, path);
     persist();
-    if (path === "calc.selected" || path === "ventSex") draw();
+    if (path === "calc.selected" || path === "ventSex" || path.startsWith("meds.") || path.startsWith("abx.")) draw();
     else renderOutputs();
   }
 });
@@ -2618,6 +2810,8 @@ document.addEventListener("click", e => {
     if (arr && arr[idx] !== undefined) {
       const [removed] = arr.splice(idx, 1);
       toTrash({ kind: "item", bed: p.bed, x: a1, item: removed });
+      if (a1 === "abx") syncAntibiotics(p, "abx");
+      else if (a1 === "meds") syncAntibiotics(p, "meds");
       persist();
       draw();
     }
@@ -2626,6 +2820,7 @@ document.addEventListener("click", e => {
     const arr = p[a1];
     if (arr && arr[idx]) {
       arr[idx].editing = !arr[idx].editing;
+      if (a1 === "abx") syncAntibiotics(p, "abx");
       persist();
       draw();
     }
@@ -2633,11 +2828,12 @@ document.addEventListener("click", e => {
     const idx = parseInt(a1, 10);
     if (p.meds && p.meds[idx]) {
       p.meds[idx].editing = !p.meds[idx].editing;
+      if (isAntibioticEntry(p.meds[idx])) syncAntibiotics(p, "meds");
       persist();
       draw();
     }
   } else if (act === "addmed") {
-    p.meds.push({ drug: "", dose: "", route: "", frequency: "", date: "", indication: "", renal: "", editing: true });
+    p.meds.push({ _syncId: makeSyncId("abx"), isAntibiotic: false, drug: "", dose: "", route: "", frequency: "", date: "", indication: "", renal: "", editing: true });
     persist();
     draw();
   } else if (act === "addlab") {
