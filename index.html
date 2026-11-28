@@ -115,6 +115,10 @@ details[open]>summary::after{content:"−"}
 .lab{display:grid;grid-template-columns:64px 108px 76px 54px 46px 62px 62px 62px;gap:6px;min-width:590px;margin-bottom:6px;align-items:start}
 .rad{display:grid;grid-template-columns:70px 120px 1fr;gap:6px;min-width:380px;margin-bottom:6px}
 .lab input,.lab select,.rad input{margin:0;padding:7px 6px;font-size:12px}
+.lab input.lab-res-hi{background:rgba(185,28,28,.12);border-color:rgba(185,28,28,.35);color:#991b1b}
+.lab input.lab-res-lo{background:rgba(29,91,140,.12);border-color:rgba(29,91,140,.35);color:#15466d}
+.lab input.lab-res-ok{background:rgba(24,116,72,.12);border-color:rgba(24,116,72,.35);color:#145c39}
+.lab input.lab-res-hi:focus,.lab input.lab-res-lo:focus,.lab input.lab-res-ok:focus{background:var(--mist-card)}
 .nm{background:#dce6ee;color:var(--graphite);font-weight:700;font-size:12px;padding:9px 6px;border-radius:8px;border:1px solid var(--mist-border)}
 .fl{display:block;font-size:10px;font-weight:800;text-align:center;margin-top:2px}
 .hi{color:#b91c1c}
@@ -201,6 +205,10 @@ body.dark h2,body.dark details>summary,body.dark .body details>summary{color:#ff
 body.dark h3,body.dark h4,body.dark .metric-hl,body.dark .abg-head,body.dark .abx-copy-row,body.dark .abx-badge,body.dark .med-group-label,body.dark .med-type-pill,body.dark .calc-result .calc-value,body.dark .wean-head b,body.dark .med-summary .med-name{color:var(--sand-dark)}
 body.dark .body details.sub>summary{background:#2d3944;color:#fff}
 body.dark input,body.dark textarea,body.dark select{background:var(--mist);color:var(--ink);border-color:var(--mist-border)}
+body.dark .lab input.lab-res-hi{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.38);color:#fca5a5}
+body.dark .lab input.lab-res-lo{background:rgba(96,165,250,.14);border-color:rgba(96,165,250,.38);color:#93c5fd}
+body.dark .lab input.lab-res-ok{background:rgba(52,211,153,.13);border-color:rgba(52,211,153,.35);color:#6ee7b7}
+body.dark .lab input.lab-res-hi:focus,.lab input.lab-res-lo:focus,.lab input.lab-res-ok:focus{background:var(--mist-card)}
 body.dark .out,body.dark .r{background:var(--mist-surface);color:var(--ink);border-color:var(--mist-border)}
 body.dark .r.a,body.dark .al{background:#3a1f1f;color:#ffb4ab;border-color:#683333}
 body.dark .nm{background:#283440;color:#dce6ee;border-color:#3a4957}
@@ -229,7 +237,7 @@ body.dark .med-details .entry-value{color:#d8e4ee}
 <header>
   <div>
     <h2>ICU Rounds Assistant</h2>
-    <small>Offline organizer for rounds · v19.6</small>
+    <small>Offline organizer for rounds · v19.7</small>
   </div>
   <div>
     <button class="g" onclick="toggleDark()" aria-label="Toggle dark mode">🌓</button>
@@ -846,7 +854,7 @@ const S = (t, h, o) => `<details${o ? " open" : ""}><summary>${t}</summary><div 
 function labRow(it, i) {
   const b = `investigations.laboratory.${i}.`;
   const f = (k, ph = "") => `<input data-p="${b + k}" ${k === "date" ? 'type="date"' : 'type="text"'} placeholder="${esc(ph)}" value="${esc(it[k])}" aria-label="${esc(it.name)} ${esc(k)}">`;
-  return `<div class="lab"><span class="nm">${esc(it.name)}</span>${f("date")}<div><input data-p="${b}result" type="text" inputmode="decimal" placeholder="Result" value="${esc(it.result)}" style="text-align:center;font-weight:700" aria-label="${esc(it.name)} result"><span class="fl" id="lf${i}"></span></div>${f("unit", "Unit")}<select class="trend" data-v="${esc(it.trend)}" data-p="${b}trend" aria-label="${esc(it.name)} trend">${[["", "—"], ["up", "↑"], ["down", "↓"], ["stable", "→"]].map(([v, t]) => `<option value="${v}"${it.trend === v ? " selected" : ""}>${t}</option>`).join("")}</select>${f("lastResult", "Last")}${f("last2", "2nd")}${f("last3", "3rd")}</div>`;
+  return `<div class="lab"><span class="nm">${esc(it.name)}</span>${f("date")}<div><input id="lr${i}" data-p="${b}result" type="text" inputmode="decimal" placeholder="Result" value="${esc(it.result)}" style="text-align:center;font-weight:700" aria-label="${esc(it.name)} result"><span class="fl" id="lf${i}"></span></div>${f("unit", "Unit")}<select class="trend" data-v="${esc(it.trend)}" data-p="${b}trend" aria-label="${esc(it.name)} trend">${[["", "—"], ["up", "↑"], ["down", "↓"], ["stable", "→"]].map(([v, t]) => `<option value="${v}"${it.trend === v ? " selected" : ""}>${t}</option>`).join("")}</select>${f("lastResult", "Last")}${f("last2", "2nd")}${f("last3", "3rd")}</div>`;
 }
 
 function radRow(it, i) {
@@ -2417,12 +2425,19 @@ function renderOutputs() {
   }
 
   p.investigations.laboratory.forEach((it, i) => {
+    const f = labFlag(it, p);
     const e = $("lf" + i);
     if (e) {
-      const f = labFlag(it, p);
       e.textContent = f[0];
       e.className = "fl " + f[1];
       e.title = f[2];
+    }
+    const inp = $("lr" + i);
+    if (inp) {
+      inp.classList.remove("lab-res-hi", "lab-res-lo", "lab-res-ok");
+      if (f[1] === "hi" || f[1] === "lo" || f[1] === "ok") {
+        inp.classList.add("lab-res-" + f[1]);
+      }
     }
   });
 
