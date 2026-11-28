@@ -8,21 +8,21 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <style>
-:root{--fs:15px;--sand-hl:#8f6d38;--sand-hl-dark:#dcb675}
+:root{--fs:15px;--sand-tag:#9c7435;--sand-tag-dark:#e3be7d}
 *{box-sizing:border-box}
 html{scroll-padding-top:8px}
 body{font-family:system-ui,Arial,sans-serif;background:#f2f5f7;color:#17212b;margin:0}
 header{background:#123047;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-header h2{margin:0 0 2px;color:var(--sand-hl-dark)}
+header h2{margin:0 0 2px;color:#fff}
 header small{opacity:.88}
 header button{min-height:36px;margin:0 0 0 4px;padding:6px 10px}
 main{max-width:720px;margin:auto;padding:12px}
 @media(min-width:900px){main{max-width:860px}}
 
 section{background:#fff;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(18,48,71,.08)}
-h3{margin:0 0 8px;color:var(--sand-hl)}
-h4{margin:16px 0 6px;color:var(--sand-hl);font-size:15px}
-.metric-hl{color:var(--sand-hl);font-weight:800}
+h3{margin:0 0 8px;color:var(--sand-tag)}
+h4{margin:16px 0 6px;color:var(--sand-tag);font-size:15px}
+.metric-hl{color:var(--sand-tag);font-weight:800}
 label{display:block;font-weight:600;font-size:calc(var(--fs) - 2px);margin-top:10px}
 input,textarea,select{width:100%;padding:10px;margin-top:4px;border:1px solid #bbb;border-radius:7px;font:inherit;font-size:var(--fs);background:#fff;color:#17212b}
 textarea{min-height:70px}
@@ -38,19 +38,19 @@ button.sm{min-height:34px;padding:4px 12px;margin:0}
 .pt button{margin:0}
 
 details{background:#fff;border:1px solid #dfe7ee;border-radius:12px;margin:10px 0;overflow:visible;box-shadow:0 1px 3px rgba(18,48,71,.08)}
-details>summary{list-style:none;padding:14px;background:#123047;color:var(--sand-hl-dark);font-weight:700;font-size:16px;cursor:pointer;display:flex;gap:10px;position:sticky;top:0;z-index:20;border-radius:11px;box-shadow:0 3px 10px rgba(8,28,42,.18);isolation:isolate;transition:box-shadow .18s ease}
+details>summary{list-style:none;padding:14px;background:#123047;color:#fff;font-weight:700;font-size:16px;cursor:pointer;display:flex;gap:10px;position:sticky;top:0;z-index:20;border-radius:11px;box-shadow:0 3px 10px rgba(8,28,42,.18);isolation:isolate;transition:box-shadow .18s ease}
 details>summary::-webkit-details-marker{display:none}
 details>summary::after{content:"+";margin-left:auto;color:#fff}
 details[open]>summary{border-radius:11px 11px 7px 7px;box-shadow:0 4px 12px rgba(8,28,42,.22)}
 details[open]>summary::after{content:"−"}
 .body{padding:4px 14px 14px}
 .body details{margin:10px 0 0}
-.body details>summary{background:#2f6485;color:#f5dfc0;padding:12px;font-size:15px;top:0;z-index:21}
-.body details.sub>summary{background:#e6eef4;color:var(--sand-hl)}
+.body details>summary{background:#2f6485;color:#fff;padding:12px;font-size:15px;top:0;z-index:21}
+.body details.sub>summary{background:#e6eef4;color:#fff}
 
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .abg-grid{display:grid;grid-template-columns:minmax(76px,1.1fr) repeat(3,minmax(0,1fr));gap:5px 7px;align-items:center;min-width:0}
-.abg-head{font-size:10px;font-weight:800;text-align:center;color:var(--sand-hl)}
+.abg-head{font-size:10px;font-weight:800;text-align:center;color:var(--sand-tag)}
 .abg-name{font-size:12px;font-weight:800;color:#103954;background:#eaf5fb;border-radius:6px;padding:7px 5px}
 .abg-grid label{font-size:10px;min-width:0;margin:0}
 .abg-grid input{font-size:12px;padding:6px 4px;margin-top:0;min-width:0;text-align:center}
@@ -58,7 +58,7 @@ details[open]>summary::after{content:"−"}
 
 .med-row{border:1px solid #dce6ed;border-radius:8px;padding:8px;margin:7px 0;background:#f7fafc}
 .med-summary{display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-width:0}
-.med-summary .med-name{font-size:18px;font-weight:900;color:var(--sand-hl);letter-spacing:.1px;min-width:70px;flex:1 1 35%;overflow-wrap:anywhere}
+.med-summary .med-name{font-size:18px;font-weight:900;color:var(--sand-tag);letter-spacing:.1px;min-width:70px;flex:1 1 35%;overflow-wrap:anywhere}
 .med-summary .med-details{font-size:12px;color:#526879;flex:1 1 100%;order:3;min-width:0;line-height:1.55;overflow-wrap:anywhere}
 .med-summary button{flex:none}
 .med-details .entry-value{font-size:14px;font-weight:800;color:#103954}
@@ -67,12 +67,12 @@ details[open]>summary::after{content:"−"}
 .med-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
 .med-grid label{min-width:0}
 .med-grid input,.med-grid select,.med-grid textarea{padding:7px;font-size:13px}
-.abx-copy-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(90px,auto) minmax(100px,1fr);gap:7px;align-items:center;padding:7px 9px;margin:5px 0;background:#f8f3e8;border:1px solid #e6d6b5;border-radius:7px;font-size:12px;color:var(--sand-hl)}
+.abx-copy-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(90px,auto) minmax(100px,1fr);gap:7px;align-items:center;padding:7px 9px;margin:5px 0;background:#fbf6ec;border:1px solid #e6d6b5;border-radius:7px;font-size:12px;color:var(--sand-tag)}
 .abx-copy-row b,.abx-copy-row span{overflow-wrap:anywhere}
-.abx-badge{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#f6e8c8;color:var(--sand-hl)}
+.abx-badge{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#f8ebd0;color:var(--sand-tag)}
 .wean-box{border:1px solid #e6d6b5;background:#fcf9f2;border-radius:10px;padding:10px 12px;margin:10px 0}
 .wean-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
-.wean-head b{color:var(--sand-hl)}
+.wean-head b{color:var(--sand-tag)}
 
 @media(max-width:420px){
   .g2,.med-grid,.calc-inputs{grid-template-columns:1fr}
@@ -100,7 +100,7 @@ details[open]>summary::after{content:"−"}
 .r.a{border-color:#c62828;background:#fff0ef}
 table{border-collapse:collapse;font-size:var(--fs);min-width:430px;width:100%;background:#fff}
 td,th{border:1px solid #dce5eb;padding:6px;text-align:left;vertical-align:top}
-th{background:#123047;color:var(--sand-hl-dark)}
+th{background:#123047;color:#fff}
 .w{color:#b45309;font-weight:700}
 .gd{color:#18733b;font-weight:700}
 .small{font-size:12px;color:#647b8c;line-height:1.5}
@@ -143,7 +143,7 @@ pre{white-space:pre-wrap;font:13px/1.55 system-ui}
 .calc-select{margin:4px 0 10px}
 .calc-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 .calc-result{border:1px solid #c9dce8;border-left:5px solid #145b78;background:#eef6fa;border-radius:10px;padding:12px;margin-top:12px}
-.calc-result .calc-value{font-size:22px;font-weight:900;color:var(--sand-hl);overflow-wrap:anywhere}
+.calc-result .calc-value{font-size:22px;font-weight:900;color:var(--sand-tag);overflow-wrap:anywhere}
 .calc-result .calc-rec{margin-top:8px;font-size:13px;line-height:1.5}
 
 .trash-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}
@@ -151,10 +151,9 @@ pre{white-space:pre-wrap;font:13px/1.55 system-ui}
 
 body.dark{background:#10161c;color:#e6edf3}
 body.dark section,body.dark details,body.dark .ent,body.dark table,body.dark #navRow{background:#1a232c;color:#e6edf3;border-color:#2a3744}
-body.dark h2,body.dark h3,body.dark h4,body.dark .metric-hl,body.dark .abg-head,body.dark .abx-copy-row,body.dark .abx-badge,body.dark .calc-result .calc-value,body.dark .wean-head b,body.dark .med-summary .med-name{color:var(--sand-hl-dark)}
-body.dark details>summary{color:var(--sand-hl-dark)}
-body.dark .body details>summary{color:#f2d7a4}
-body.dark .body details.sub>summary{background:#26384a;color:var(--sand-hl-dark)}
+body.dark h2,body.dark details>summary,body.dark .body details>summary{color:#fff}
+body.dark h3,body.dark h4,body.dark .metric-hl,body.dark .abg-head,body.dark .abx-copy-row,body.dark .abx-badge,body.dark .calc-result .calc-value,body.dark .wean-head b,body.dark .med-summary .med-name{color:var(--sand-tag-dark)}
+body.dark .body details.sub>summary{background:#26384a;color:#fff}
 body.dark input,body.dark textarea,body.dark select{background:#0f171e;color:#e6edf3;border-color:#33424f}
 body.dark .out,body.dark .r{background:#212d38;color:#e6edf3}
 body.dark .r.a,body.dark .al{background:#3a1f1f;color:#ffb4ab}
@@ -183,7 +182,7 @@ body.dark .med-details .entry-value{color:#b8e4ff}
 <header>
   <div>
     <h2>ICU Rounds Assistant</h2>
-    <small>Offline organizer for rounds · v19.4</small>
+    <small>Offline organizer for rounds · v19.5</small>
   </div>
   <div>
     <button class="g" onclick="toggleDark()" aria-label="Toggle dark mode">🌓</button>
@@ -814,8 +813,8 @@ function editableEntriesHTML(name, heading = true) {
   const rows = arr.map((it, i) => {
     const dayTag = L.days && it.date ? ` (Day ${dayN(it.date)})` : "";
     const titleText = (it[titleField] || `${title} ${i + 1}`) + dayTag;
-    const syncNote = name === "abx" && it.drug ? `<span class="abx-badge">Synced ↔ Meds</span>` : "";
-    const details = summaryFields.map(k => it[k] ? `<span class="entry-part"><b>${fieldLabels[k] || k}:</b> <span class="entry-value">${esc(it[k])}</span></span>` : "").filter(Boolean).join("");
+    const syncNote = name === "abx" && it.drug ? `<span class="abx-badge">Antimicrobial · Synced</span>` : "";
+    const details = summaryFields.map(k => it[k] ? `<span class="entry-part"><b class="metric-hl">${fieldLabels[k] || k}:</b> <span class="entry-value">${esc(it[k])}</span></span>` : "").filter(Boolean).join("");
     const editor = it.editing ? `<div class="med-edit"><div class="med-grid">${L.f.map(f => fld(f, `${name}.${i}`)).join("")}</div><button class="g sm" data-a="entryedit:${name}:${i}">Done</button></div>` : "";
     return `<div class="med-row"><div class="med-summary"><span class="med-name">${esc(titleText)}${syncNote}</span><span class="med-details">${details || "Details not entered"}</span><button class="g sm" data-a="entryedit:${name}:${i}">Edit</button><button class="x sm" data-a="del:${name}:${i}" aria-label="Remove ${title.toLowerCase()}">×</button></div>${editor}</div>`;
   }).join("");
@@ -845,7 +844,7 @@ function cards(p) {
 
   const CV = S("❤️ Cardiovascular",
     `<div id="cvOut" class="out"></div>` +
-    S("<span class='metric-hl'>BP · HR · MAP</span> — Vitals and hemodynamics", grid([
+    S("<span class='metric-hl'>BP</span> · <span class='metric-hl'>HR</span> · <span class='metric-hl'>MAP</span> — Vitals and hemodynamics", grid([
       ["sbp", "SBP (mmHg)", "number"], ["dbp", "DBP (mmHg)", "number"],
       ["hr", "Heart rate (bpm)", "number"], ["cvp", "CVP (mmHg)", "number"],
       ["targetMap", "MAP target (mmHg)", "number"],
@@ -1259,12 +1258,12 @@ const mkList = p => {
 
 const medsHTML = p => {
   const antibiotics = (p.abx || []).filter(x => x.drug || x.date || x.dose);
-  const abxHTML = `<h4><span class="metric-hl">Antibiotics</span> (synced with Infection card)</h4><p class="small">Changes in either Medications or Infection automatically stay in sync.</p>${antibiotics.length ? antibiotics.map(x => `<div class="abx-copy-row"><b>${esc(x.drug || "Antibiotic")}</b><span>${esc(x.date || "Start date not entered")}</span><span>${esc([x.dose, x.route, x.frequency].filter(Boolean).join(" ") || "Dose not entered")}</span></div>`).join("") : `<p class="small">No antibiotics entered yet. Add an antibiotic in Infection or check "Antibiotic" when adding/editing a medication below.</p>`}`;
+  const abxHTML = `<h4><span class="metric-hl">Antimicrobials</span> (synced with Infection card)</h4><p class="small">Changes in either Medications or Infection automatically stay in sync.</p>${antibiotics.length ? antibiotics.map(x => `<div class="abx-copy-row"><b>${esc(x.drug || "Antibiotic")}</b><span>${esc(x.date || "Start date not entered")}</span><span>${esc([x.dose, x.route, x.frequency].filter(Boolean).join(" ") || "Dose not entered")}</span></div>`).join("") : `<p class="small">No antimicrobials entered yet. Add an antibiotic in Infection or check "Antibiotic" when adding/editing a medication below.</p>`}`;
   const meds = (p.meds || []).map((m, i) => {
     const isAbx = isAntibioticEntry(m);
-    const badge = isAbx ? `<span class="abx-badge">Antibiotic · Synced</span>` : "";
+    const badge = isAbx ? `<span class="abx-badge">Antimicrobial · Synced</span>` : "";
     const details = [m.dose, m.route, m.frequency, m.indication].filter(Boolean).map(esc).join(" · ");
-    const editor = m.editing ? `<div class="med-edit"><div class="med-grid">${[["drug", "Medication name"], ["dose", "Dose"], ["route", "Route"], ["frequency", "Frequency"], ["indication", "Indication (optional)"], ["isAntibiotic", "Antibiotic (syncs with Infection card)", "bool"]].map(([k, l, t]) => fld([k, l, t], "meds." + i)).join("")}</div><button class="g sm" data-a="mededit:${i}">Done</button></div>` : "";
+    const editor = m.editing ? `<div class="med-edit"><div class="med-grid">${[["drug", "Medication name"], ["dose", "Dose"], ["route", "Route"], ["frequency", "Frequency"], ["indication", "Indication (optional)"], ["isAntibiotic", "Antimicrobial (syncs with Infection card)", "bool"]].map(([k, l, t]) => fld([k, l, t], "meds." + i)).join("")}</div><button class="g sm" data-a="mededit:${i}">Done</button></div>` : "";
     return `<div class="med-row"><div class="med-summary"><span class="med-name">${esc(m.drug || "New medication")}${badge}</span><span class="med-details">${details || "Details not entered"}</span><button class="g sm" data-a="mededit:${i}">Edit</button><button class="x sm" data-a="del:meds:${i}" aria-label="Remove medication">×</button></div>${editor}</div>`;
   }).join("");
   return abxHTML + `<h4>Other medications</h4>${meds}<button data-a="addmed">+ Add medication</button>`;
@@ -1757,7 +1756,7 @@ function calcHTML(p) {
   const complete = requiredKeys.every(k => vals[k] !== undefined && String(vals[k]).trim() !== "");
   const result = complete ? d.run(vals) : null;
   const box = result
-    ? `<div class="calc-result"><div class="small"><b>RESULT</b></div><div class="calc-value">${esc(result[0])}</div><div class="calc-rec"><b>Clinical interpretation / recommendation</b><br>${esc(result[1])}</div></div>`
+    ? `<div class="calc-result"><div class="small"><b class="metric-hl">RESULT</b></div><div class="calc-value">${esc(result[0])}</div><div class="calc-rec"><b class="metric-hl">Clinical interpretation / recommendation</b><br>${esc(result[1])}</div></div>`
     : `<p class="small">Enter all required values to calculate.</p>`;
   return `<div class="calc-inputs">${fields}</div>${box}`;
 }
