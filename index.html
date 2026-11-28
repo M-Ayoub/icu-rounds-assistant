@@ -209,7 +209,7 @@ body.dark .abg-head{color:#B89B66}
 <header>
   <div>
     <h2>ICU Rounds Assistant</h2>
-    <small>Offline organizer for rounds · v19 · fix 7</small>
+    <small>Offline organizer for rounds · v19 · fix 8</small>
   </div>
   <div>
     <button class="g" onclick="toggleDark()" aria-label="Toggle dark mode">🌓</button>
@@ -314,8 +314,9 @@ window.addEventListener("error", function(e) {
   document.body.insertBefore(d, document.body.firstChild);
 });</script>
 
-<script>/* Main program is stored encoded so copying/uploading cannot corrupt it. */
+<script>
 (function () {
+  var diag = [], src = "";
   var b64 = `CiJ1c2Ugc3RyaWN0IjsKCi8qIEV4cG9zZSBpbmxpbmUtYnV0dG9uIGhhbmRsZXJzIGJlZm9yZSBzdGFydHVwL3JlbmRlcmluZyAq
 LwpPYmplY3QuYXNzaWduKHdpbmRvdywgewogIGFkZFBhdGllbnQsIGFwcGx5SW1wb3J0UHJldmlldywgYXV0b0ltcG9ydENhc2Us
 IGNsZWFyVHJhc2gsIGNvcHlTQkFSLCBjb3B5U2hlZXQsCiAgZGVsUGF0aWVudCwgZGVsVHJhc2gsIGRsSW5mbywgZXhwb3J0QWxs
@@ -1135,4 +1136,4 @@ IiI7CiAgcmV0dXJuIGl0Lm1hbnVhbCA/IGl0LnZhbHVlIDogKGF1dG9TY29yZShpdC5uYW1lLCBwKSA/
 CgpmdW5jdGlvbiByZWNTY29yZXMocCkgewogIGNvbnN0IGMgPSBjYXJkaW9DYWxjKHAuY2FyZGlvLnZpdGFscyksIFIgPSBbXSwg
 dCA9IHBhcnNlRmxvYXQocC50ZW1wKSwgYSA9IHAuaW52ZXN0aWdhdGlvbnMuYWJnLCBsYWMgPSBwYXJzZUZsb2F0KGEuTGFjdGF0
 ZSk7CiAgY29uc3QgdyA9IHBhcnNlRmxvYXQocC53ZWlnaHQpLCBvID0gcGFyc2VGbG9hdChwLmZsdWlkT3V0KSwgaCA9IHBhcnNl
-RmxvYXQocC5kdXJhdGlvbik7CiAgY29uc3QgdW9wI
+RmxvYXQocC5kdXJhdGlvbik7CiAgY29uc3QgdW9wID0gdyA+IDAgJiYgaCA+IDAgJiYgbyA+PSAwID8gbyAvICh3IC
