@@ -450,16 +450,26 @@ const DRUGS = [
   "Dobutamine", "Dopamine", "Phenylephrine", "Milrinone", "Other"
 ];
 const MED_TYPES = [
-  "", "Antibiotic / Antimicrobial", "Fluids", "Analgesia / Sedation",
+  "", "Antibiotic / Antimicrobial", "Anticoagulant", "Fluids", "Analgesia / Sedation",
   "Electrolyte / Metabolic", "GI / Nutrition", "Cardiovascular / Vasoactive",
-  "Anticoagulant", "Other"
+  "Other"
 ];
 const FLUID_NAME_RE = /\b(normal saline|0\.9%?\s*nacl|saline|ringer|lactated ringer|hartmann|plasmalyte|dextrose|glucose|d5w|d10w|albumin|colloid|gelofusine|fluid|bolus|maintenance fluid)\b/i;
+const ANTICOAG_NAME_RE = /\b(enoxaparin|clexane|lovenox|unfractionated heparin|heparin|dalteparin|fondaparinux|warfarin|apixaban|rivaroxaban|dabigatran|argatroban|anticoagulant)\b/i;
+
+function isAnticoagulantEntry(m) {
+  if (!m || typeof m !== "object") return false;
+  if (m.medType === "Anticoagulant") return true;
+  if (m.isAnticoagulant === true) return true;
+  const text = `${m.drug || ""} ${m.indication || ""}`.trim();
+  return ANTICOAG_NAME_RE.test(text);
+}
 
 function getMedType(m) {
   if (!m || typeof m !== "object") return "Other";
   if (m.medType && String(m.medType).trim()) return String(m.medType).trim();
   if (isAntibioticEntry(m)) return "Antibiotic / Antimicrobial";
+  if (isAnticoagulantEntry(m)) return "Anticoagulant";
   const text = `${m.drug || ""} ${m.indication || ""}`.trim();
   if (FLUID_NAME_RE.test(text)) return "Fluids";
   return "Other";
@@ -505,7 +515,7 @@ const LISTS = {
     r: 1, days: 1, n: "Antibiotic", t: "Antimicrobials",
     f: [
       ["drug", "Antibiotic"], ["dose", "Dose"], ["route", "Route"], ["frequency", "Frequency"],
-      ["date", "Start date", "date"], ["indication", "Cause / source"], ["note", "Plan (stop or review date, levels)"]
+      ["date", "Start date", "date"], ["time", "Start time", "time"], ["indication", "Cause / source"], ["note", "Plan (stop or review date, levels)"]
     ]
   },
   cultures: {
@@ -618,6 +628,62 @@ function isAntibioticEntry(m) {
   return ABX_NAME_RE.test(text);
 }
 
+/* ---------- Antibiotic pass-time schedule & alarm helper ---------- */
+function intervalHoursFromFreq(freq) {
+  const s = String(freq || "").trim().toLowerCase();
+  if (!s) return null;
+  const qMatch = s.match(/\bq\s*(\d+(?:\.\d+)?)\s*h?\b/);
+  if (qMatch) {
+    const h = parseFloat(qMatch[1]);
+    return h > 0 ? h : null;
+  }
+  const everyMatch = s.match(/\bevery\s*(\d+(?:\.\d+)?)\s*h(?:ours?|rs?)?\b/);
+  if (everyMatch) {
+    const h = parseFloat(everyMatch[1]);
+    return h > 0 ? h : null;
+  }
+  if (/\b(qid|four times daily|4 times daily|4x\/?d)\b/.test(s)) return 6;
+  if (/\b(tds|tid|three times daily|3 times daily|3x\/?d)\b/.test(s)) return 8;
+  if (/\b(bd|bid|twice daily|2 times daily|2x\/?d)\b/.test(s)) return 12;
+  if (/\b(od|once daily|daily|q24h)\b/.test(s)) return 24;
+  return null;
+}
+
+function abxPassAlerts(p, nowMs = Date.now()) {
+  if (!p || !Array.isArray(p.abx)) return [];
+  const alerts = [];
+  for (const a of p.abx) {
+    if (!a || !a.drug || !String(a.drug).trim()) continue;
+    const intervalH = intervalHoursFromFreq(a.frequency);
+    if (!intervalH) continue;
+    const dateStr = String(a.date || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue;
+    const timeStr = /^\d{2}:\d{2}$/.test(String(a.time || "").trim()) ? String(a.time).trim() : "00:00";
+    const startMs = new Date(`${dateStr}T${timeStr}`).getTime();
+    if (!Number.isFinite(startMs)) continue;
+    const intervalMs = intervalH * 3600000;
+    if (nowMs < startMs) continue;
+    const elapsedMs = nowMs - startMs;
+    const dueCount = Math.floor(elapsedMs / intervalMs) + 1;
+    const nextDueMs = startMs + (dueCount - 1) * intervalMs;
+    const overdueMin = Math.floor((nowMs - nextDueMs) / 60000);
+    if (overdueMin >= 0) {
+      const overdueH = Math.floor(overdueMin / 60);
+      const remMin = overdueMin % 60;
+      const elapsedStr = overdueH > 0 ? `${overdueH}h ${remMin}m past scheduled pass time` : `${overdueMin}m past scheduled pass time`;
+      const dueTimeLabel = new Date(nextDueMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      alerts.push(`${a.drug.trim()} (${a.frequency.trim()}): pass time due at ${dueTimeLabel} (${elapsedStr}).`);
+    }
+  }
+  return alerts;
+}
+
+function abxPassAlertHTML(p) {
+  const alerts = abxPassAlerts(p);
+  if (!alerts.length) return "";
+  return `<div class="al"><b>⏰ Antibiotic pass time alert:</b><br>${alerts.map(msg => `• ${esc(msg)}`).join("<br>")}</div>`;
+}
+
 function makeSyncId(prefix = "abx") {
   return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
 }
@@ -665,6 +731,7 @@ function syncAntibiotics(p, source = "both") {
 
     p.abx.forEach(a => {
       if (!a._syncId) a._syncId = makeSyncId("abx");
+      if (a.time === undefined) a.time = "";
     });
 
     const abxMedEntries = p.meds.filter(m => isAntibioticEntry(m));
@@ -720,6 +787,7 @@ function syncAntibiotics(p, source = "both") {
             route: parsed.route,
             frequency: parsed.frequency,
             date: m.date || "",
+            time: "",
             indication: m.indication || "",
             note: "",
             editing: false
@@ -775,6 +843,75 @@ function syncAntibiotics(p, source = "both") {
   }
 }
 
+let _syncingAnticoag = false;
+
+function syncAnticoagulants(p) {
+  if (!p || typeof p !== "object" || _syncingAnticoag) return;
+  _syncingAnticoag = true;
+  try {
+    ensure(p);
+    p.anticoag = (p.anticoag || []).filter(x => x && typeof x === "object");
+    p.meds = (p.meds || []).filter(x => x && typeof x === "object");
+
+    p.anticoag.forEach(ac => {
+      if (!ac._acSyncId) ac._acSyncId = makeSyncId("ac");
+    });
+
+    const activeAnticoag = p.acType === "Pharmacological"
+      ? p.anticoag.filter(x => x && String(x.drug || "").trim())
+      : [];
+    const activeIds = new Set(activeAnticoag.map(x => x._acSyncId));
+    const activeKeys = new Set(activeAnticoag.map(x => normNameKey(x.drug)).filter(Boolean));
+
+    p.meds = p.meds.filter(m => {
+      if (m._fromAnticoag || m.medType === "Anticoagulant") {
+        if (m._acSyncId && activeIds.has(m._acSyncId)) return true;
+        const k = normNameKey(m.drug);
+        return !!(k && activeKeys.has(k));
+      }
+      return true;
+    });
+
+    for (const ac of activeAnticoag) {
+      const drugKey = normNameKey(ac.drug);
+      let targetMed = p.meds.find(m => m._acSyncId === ac._acSyncId);
+      if (!targetMed && drugKey) {
+        targetMed = p.meds.find(m => (m._fromAnticoag || m.medType === "Anticoagulant") && normNameKey(m.drug) === drugKey);
+      }
+      const combinedDose = composeDoseSummary(ac);
+      if (targetMed) {
+        targetMed._acSyncId = ac._acSyncId;
+        targetMed._fromAnticoag = true;
+        targetMed.medType = "Anticoagulant";
+        targetMed.drug = ac.drug;
+        targetMed.dose = combinedDose;
+        targetMed.route = ac.route || "";
+        targetMed.frequency = ac.frequency || "";
+        if (ac.date) targetMed.date = ac.date;
+        if (ac.indication) targetMed.indication = ac.indication;
+      } else {
+        p.meds.push({
+          _syncId: ac._acSyncId,
+          _acSyncId: ac._acSyncId,
+          _fromAnticoag: true,
+          isAntibiotic: false,
+          medType: "Anticoagulant",
+          drug: ac.drug,
+          dose: combinedDose,
+          route: ac.route || "",
+          frequency: ac.frequency || "",
+          date: ac.date || "",
+          indication: ac.indication || "",
+          renal: "",
+          editing: false
+        });
+      }
+    }
+  } finally {
+    _syncingAnticoag = false;
+  }
+}
+
 function hasWeanData(w) {
   if (!w || typeof w !== "object") return false;
   if (w.enabled === true) return true;
@@ -813,13 +950,20 @@ function ensure(p) {
     if (m.indication === undefined) m.indication = "";
     if (m.editing === undefined) m.editing = false;
     if (m.isAntibiotic === undefined) m.isAntibiotic = isAntibioticEntry(m);
-    if (m.medType === undefined) m.medType = m.isAntibiotic ? "Antibiotic / Antimicrobial" : (FLUID_NAME_RE.test(`${m.drug || ""} ${m.indication || ""}`) ? "Fluids" : "Other");
+    if (m.medType === undefined) {
+      m.medType = m.isAntibiotic
+        ? "Antibiotic / Antimicrobial"
+        : (isAnticoagulantEntry(m) ? "Anticoagulant" : (FLUID_NAME_RE.test(`${m.drug || ""} ${m.indication || ""}`) ? "Fluids" : "Other"));
+    }
   });
   [...p.abx, ...p.anticoag].forEach(x => {
     if (!x || typeof x !== "object") return;
     if (x.route === undefined) x.route = "";
     if (x.frequency === undefined) x.frequency = "";
     if (x.editing === undefined) x.editing = false;
+  });
+  p.abx.forEach(x => {
+    if (x && typeof x === "object" && x.time === undefined) x.time = "";
   });
   p.lines.forEach(x => {
     if (!x || typeof x !== "object") return;
@@ -872,14 +1016,14 @@ function listHTML(name, noh) {
 
 function editableEntriesHTML(name, heading = true) {
   const p = P(), L = LISTS[name], arr = p[name] || [];
-  const summaryFields = name === "abx" ? ["dose", "route", "frequency", "date", "indication"]
+  const summaryFields = name === "abx" ? ["dose", "route", "frequency", "date", "time", "indication"]
     : name === "lines" ? ["site", "size", "date", "time", "note"]
     : name === "anticoag" ? ["dose", "route", "frequency", "date", "indication"]
     : ["date", "status", "organism", "susceptible"];
   const fieldLabels = {
     dose: "Dose", route: "Route", frequency: "Frequency",
     date: name === "cultures" ? "Sent" : name === "lines" ? "Inserted" : "Start",
-    indication: "Indication", site: "Site", size: "Size", time: "Time",
+    time: "Time", indication: "Indication", site: "Site", size: "Size",
     note: "Notes", status: "Status", organism: "Organism", susceptible: "Susceptibility"
   };
   const title = name === "abx" ? "Antibiotic" : name === "lines" ? "Line / tube" : name === "anticoag" ? "Anticoagulant" : "Culture";
@@ -889,7 +1033,9 @@ function editableEntriesHTML(name, heading = true) {
   const rows = arr.map((it, i) => {
     const dayTag = L.days && it.date ? ` (Day ${dayN(it.date)})` : "";
     const titleText = (it[titleField] || `${title} ${i + 1}`) + dayTag;
-    const syncNote = name === "abx" && it.drug ? `<span class="abx-badge">Antimicrobial · Synced</span>` : "";
+    const syncNote = name === "abx" && it.drug
+      ? `<span class="abx-badge">Antimicrobial · Synced</span>`
+      : (name === "anticoag" && p.acType === "Pharmacological" && it.drug ? `<span class="abx-badge">Synced to Meds</span>` : "");
     const details = summaryFields.map(k => it[k] ? `<span class="entry-part"><b class="metric-hl">${fieldLabels[k] || k}:</b> <span class="entry-value">${esc(it[k])}</span></span>` : "").filter(Boolean).join("");
     const editor = it.editing ? `<div class="med-edit"><div class="med-grid">${L.f.map(f => fld(f, `${name}.${i}`)).join("")}</div><button class="g sm" data-a="entryedit:${name}:${i}">Done</button></div>` : "";
     return `<div class="med-row"><div class="med-summary"><span class="med-name">${esc(titleText)}${syncNote}</span><span class="med-details">${details || "Details not entered"}</span><button class="g sm" data-a="entryedit:${name}:${i}">Edit</button><button class="x sm" data-a="del:${name}:${i}" aria-label="Remove ${title.toLowerCase()}">×</button></div>${editor}</div>`;
@@ -992,6 +1138,7 @@ function cards(p) {
     T("Extremities notes", "extNotes", "area"));
 
   const INF = S("🦠 Infection",
+    `<div id="infPassAlert">${abxPassAlertHTML(p)}</div>` +
     grid([["temp", "Temperature (°C)", "number"], ["sepsisTime", "Sepsis recognised (date/time)", "datetime-local"]]) +
     `<h4>Sepsis markers</h4><p class="small">Select one or more markers. Enter a separate value for each selected marker.</p>` +
     `<div class="chips">${MK.map(k => `<label class="chip"><input type="checkbox" data-p="sepsisM.${k}"${getp(p, "sepsisM." + k) || p.sepsisMarker === k ? " checked" : ""}><span>${esc(k)}</span></label>`).join("")}</div>` +
@@ -1013,7 +1160,7 @@ function cards(p) {
   const TREND = S("📈 Trends",
     `<select id="trSel" aria-label="Trend parameter">${keys.map(k => `<option value="${esc(k)}"${k === (window._tr || keys[0]) ? " selected" : ""}>${esc(k)}</option>`).join("")}</select><button data-a="snap">Save snapshot now</button><div id="trOut" class="out"></div><p class="small">Snapshots are also saved by New day. The chart shows saved snapshots plus current values.</p>`);
 
-  const MEDS = S("💊 Medications", medsHTML(p) + `<div id="medOut"></div>`);
+  const MEDS = S("💊 Medications", `<div id="medPassAlert">${abxPassAlertHTML(p)}</div>` + medsHTML(p) + `<div id="medOut"></div>`);
 
   const ANTI = S("💉 Anticoagulation",
     acHTML(p) +
@@ -1335,9 +1482,10 @@ const mkList = p => {
 function renderMedRow(m, i) {
   const mType = getMedType(m);
   const isAbx = isAntibioticEntry(m);
+  const isAc = m._fromAnticoag || mType === "Anticoagulant";
   const badge = isAbx
     ? `<span class="abx-badge">Antimicrobial · Synced</span>`
-    : `<span class="med-type-pill">${esc(mType)}</span>`;
+    : (isAc ? `<span class="abx-badge">Anticoagulant · Synced</span>` : `<span class="med-type-pill">${esc(mType)}</span>`);
   const details = [
     m.dose && `<span class="entry-part"><b class="metric-hl">Dose:</b> <span class="entry-value">${esc(m.dose)}</span></span>`,
     m.route && `<span class="entry-part"><b class="metric-hl">Route:</b> <span class="entry-value">${esc(m.route)}</span></span>`,
@@ -1362,9 +1510,20 @@ const medsHTML = p => {
   const antibiotics = (p.abx || []).filter(x => x.drug || x.date || x.dose);
   const abxHTML = `<div class="med-group-label"><span class="metric-hl">Antimicrobials (synced with Infection card)</span></div><p class="small">Changes in either Medications or Infection automatically stay in sync.</p>${antibiotics.length ? antibiotics.map(x => `<div class="abx-copy-row"><b>${esc(x.drug || "Antibiotic")}</b><span>${esc(x.date || "Start date not entered")}</span><span>${esc([x.dose, x.route, x.frequency].filter(Boolean).join(" ") || "Dose not entered")}</span></div>`).join("") : `<p class="small">No antimicrobials entered yet. Add an antibiotic in Infection or select "Antibiotic / Antimicrobial" when adding/editing a medication below.</p>`}`;
 
+  const anticoagulants = p.acType === "Pharmacological"
+    ? (p.anticoag || []).filter(x => x.drug || x.date || x.dose)
+    : [];
+  const anticoagHTML = `<div class="med-group-sep"></div><div class="med-group-label"><span class="metric-hl">Anticoagulants (synced with Anticoagulation card)</span></div>` +
+    (anticoagulants.length
+      ? anticoagulants.map(x => `<div class="abx-copy-row"><b>${esc(x.drug || "Anticoagulant")}</b><span>${esc(x.date || "Start date not entered")}</span><span>${esc([x.dose, x.route, x.frequency].filter(Boolean).join(" ") || "Dose not entered")}</span></div>`).join("")
+      : `<p class="small">No pharmacological anticoagulants active. Select "Pharmacological" in the Anticoagulation card to sync here.</p>`);
+
   const indexedMeds = (p.meds || []).map((m, i) => ({ m, i }));
   const fluidMeds = indexedMeds.filter(({ m }) => getMedType(m) === "Fluids");
-  const otherMeds = indexedMeds.filter(({ m }) => getMedType(m) !== "Fluids");
+  const otherMeds = indexedMeds.filter(({ m }) => {
+    const t = getMedType(m);
+    return t !== "Fluids" && t !== "Anticoagulant" && !m._fromAnticoag;
+  });
 
   const fluidsSection = `<div class="med-group-sep"></div><div class="med-group-label"><span class="metric-hl">Fluids</span></div>` +
     (fluidMeds.length ? fluidMeds.map(({ m, i }) => renderMedRow(m, i)).join("") : `<p class="small">No fluids listed yet.</p>`);
@@ -1372,7 +1531,7 @@ const medsHTML = p => {
   const otherSection = `<div class="med-group-sep"></div><div class="med-group-label"><span class="metric-hl">Other medications</span></div>` +
     (otherMeds.length ? otherMeds.map(({ m, i }) => renderMedRow(m, i)).join("") : `<p class="small">No other medications listed yet.</p>`);
 
-  return abxHTML + fluidsSection + otherSection + `<div style="margin-top:12px"><button data-a="addmed">+ Add medication</button></div>`;
+  return abxHTML + anticoagHTML + fluidsSection + otherSection + `<div style="margin-top:12px"><button data-a="addmed">+ Add medication</button></div>`;
 };
 
 function acHTML(p) {
@@ -1711,6 +1870,7 @@ function restore(i) {
     ensure(pt);
     ARR(pt, e.x).push(e.item);
     if (e.x === "abx" || e.x === "meds") syncAntibiotics(pt, e.x);
+    if (e.x === "anticoag" || e.x === "meds") syncAnticoagulants(pt);
   }
   trash.splice(i, 1);
   saveTrash();
@@ -2283,7 +2443,7 @@ function parseCase(src) {
     add(`Antibiotic: ${drug}${dose ? " " + dose : ""}${startDate ? " (start " + startDate + ")" : ""}`, [], (p, over) => {
       const existing = p.abx.find(x => (x.drug || "").toLowerCase() === drug.toLowerCase());
       if (!existing) {
-        p.abx.push({ _syncId: makeSyncId("abx"), drug, dose, route, frequency, date: startDate, indication: "", note: "", editing: false });
+        p.abx.push({ _syncId: makeSyncId("abx"), drug, dose, route, frequency, date: startDate, time: "", indication: "", note: "", editing: false });
       } else if (over && startDate) {
         existing.date = startDate;
       }
@@ -2294,8 +2454,9 @@ function parseCase(src) {
   for (const [re, drug] of ACL) if (new RegExp(re, "i").test(T)) add("Anticoagulant: " + drug, [], p => {
     p.acType = "Pharmacological";
     if (!p.anticoag.some(x => x.drug === drug)) {
-      p.anticoag.push({ drug, dose: "", route: "", frequency: "", date: today, indication: "", editing: false });
+      p.anticoag.push({ _acSyncId: makeSyncId("ac"), drug, dose: "", route: "", frequency: "", date: today, indication: "", editing: false });
     }
+    syncAnticoagulants(p);
   });
 
   for (const [re, drug] of PRL) {
@@ -2471,6 +2632,8 @@ function renderOutputs() {
   ensure(p);
   const put = (id, html) => { const e = $(id); if (e) e.innerHTML = html; };
 
+  put("infPassAlert", abxPassAlertHTML(p));
+  put("medPassAlert", abxPassAlertHTML(p));
   put("gcsOut", gcsHTML(p));
   put("ctBrain", ctBox(p, /ct\s*brain/i, "Last CT brain"));
   put("ctChest", ctBox(p, /ct\s*chest/i, "Last CT chest"));
@@ -2549,6 +2712,7 @@ function draw() {
   const p = P();
   ensure(p);
   syncAntibiotics(p, "both");
+  syncAnticoagulants(p);
   $("rec").hidden = false;
   $("heading").textContent = p.bed || "Patient";
   $("jumpSel").innerHTML = data.map((q, i) => `<option value="${i}"${i === active ? " selected" : ""}>${esc(q.bed || "Bed " + (i + 1))}</option>`).join("");
@@ -2598,6 +2762,7 @@ function delPatient() {
 function sbarText(p) {
   ensure(p);
   syncAntibiotics(p, "both");
+  syncAnticoagulants(p);
   const c = p.cardio, v = c.vitals, k = cardioCalc(v), pf = pfOf(p), g = scoreCalc(p), s = p.scores || {};
   const inn = parseFloat(p.fluidIn), out = parseFloat(p.fluidOut), w = parseFloat(p.weight), dur = parseFloat(p.duration);
   const bal = Number.isFinite(inn) && Number.isFinite(out) ? inn - out : null;
@@ -2806,6 +2971,7 @@ function importBackupFile(file) {
         if (!p || typeof p !== "object") return;
         ensure(p);
         syncAntibiotics(p, "both");
+        syncAnticoagulants(p);
         let bed = p.bed || "Imported " + (i + 1);
         if (data.some(q => q.bed === bed)) bed += " (imported " + (count + 1) + ")";
         p.bed = bed;
@@ -2846,6 +3012,7 @@ function applyParsedItems(p, items, overwrite) {
     if (typeof it.apply === "function") it.apply(p, overwrite);
   });
   syncAntibiotics(p, "both");
+  syncAnticoagulants(p);
 }
 
 function resolveUniqueBed(baseName, excludeIdx = -1) {
@@ -2936,15 +3103,16 @@ function addEntry(name) {
   if (name === "anticoag") {
     const sel = $("sel_anticoag"), drug = sel && sel.value;
     if (!drug) { alert("Select an anticoagulant first."); return; }
-    p.anticoag.push({ drug, dose: "", route: "", frequency: "", date: "", indication: "", editing: true });
+    p.anticoag.push({ _acSyncId: makeSyncId("ac"), drug, dose: "", route: "", frequency: "", date: "", indication: "", editing: true });
     sel.value = "";
+    syncAnticoagulants(p);
   } else if (name === "vasoactive") {
     const sel = $("sel_vasoactive"), drug = sel && sel.value;
     if (!drug) { alert("Select a vasoactive drug first."); return; }
     p.cardio.vasoactive.push({ drug, dose: "", unit: "mcg/kg/min", trend: "Stable", targetMap: "", lastAdjustment: "", response: "" });
     sel.value = "";
   } else if (name === "abx") {
-    p.abx.push({ _syncId: makeSyncId("abx"), drug: "", dose: "", route: "", frequency: "", date: "", indication: "", note: "", editing: true });
+    p.abx.push({ _syncId: makeSyncId("abx"), drug: "", dose: "", route: "", frequency: "", date: "", time: "", indication: "", note: "", editing: true });
     syncAntibiotics(p, "abx");
   } else if (name === "lines") {
     p.lines.push({ type: "", site: "", size: "", date: "", time: "", note: "", editing: true });
@@ -2961,6 +3129,7 @@ function addEntry(name) {
 
 function afterPathEdit(p, path) {
   if (path.startsWith("abx.")) syncAntibiotics(p, "abx");
+  else if (path.startsWith("anticoag.")) syncAnticoagulants(p);
   else if (path.startsWith("meds.")) {
     const mMatch = path.match(/^meds\.(\d+)\.medType$/);
     if (mMatch) {
@@ -2972,177 +3141,183 @@ function afterPathEdit(p, path) {
   }
 }
 
-/* ---------- Delegated input & click listeners ---------- */
-document.addEventListener("input", e => {
-  const el = e.target;
-  if (!el || !el.dataset || !el.dataset.p || !P()) return;
-  if (el.type === "checkbox" || el.tagName === "SELECT") return;
+$("cards").addEventListener("change", e => {
   const p = P();
-  setp(p, el.dataset.p, el.value);
-  afterPathEdit(p, el.dataset.p);
+  if (!p) return;
+  const el = e.target, path = el.dataset && el.dataset.p;
+  if (el.id === "trSel") { window._tr = el.value; renderOutputs(); return; }
+  if (!path) return;
+  const val = el.type === "checkbox" ? el.checked : el.value;
+  setp(p, path, val);
+  afterPathEdit(p, path);
+  persist();
+
+  if (path === "calc.selected" || path.startsWith("sepsisM.")) {
+    draw();
+  } else if (path.startsWith("meds.") || path.startsWith("abx.") || path.startsWith("anticoag.")) {
+    draw();
+  } else {
+    renderOutputs();
+    if (path.startsWith("plans.")) draw();
+  }
+});
+
+$("cards").addEventListener("input", e => {
+  const p = P();
+  if (!p) return;
+  const el = e.target, path = el.dataset && el.dataset.p;
+  if (!path || el.type === "checkbox" || el.tagName === "SELECT") return;
+  setp(p, path, el.value);
+  afterPathEdit(p, path);
   persist();
   renderOutputs();
 });
 
-document.addEventListener("change", e => {
-  const el = e.target;
-  if (!el) return;
-  if (el.id === "imp" && el.files && el.files[0]) {
-    importBackupFile(el.files[0]);
-    el.value = "";
-    return;
-  }
-  if (el.id === "trSel" && P()) {
-    window._tr = el.value;
-    $("trOut").innerHTML = trendHTML(P(), el.value);
-    return;
-  }
-  if (!el.dataset || !el.dataset.p || !P()) return;
+$("cards").addEventListener("click", e => {
+  const b = e.target.closest("[data-a]");
+  if (!b) return;
   const p = P();
-  const path = el.dataset.p;
-  if (el.type === "checkbox") {
-    setp(p, path, el.checked);
-    afterPathEdit(p, path);
-    persist();
-    if (path.startsWith("sepsisM.") || path.startsWith("plans.") || path.startsWith("meds.") || path.startsWith("abx.")) draw();
-    else renderOutputs();
-  } else {
-    setp(p, path, el.value);
-    afterPathEdit(p, path);
-    persist();
-    if (path === "calc.selected" || path === "ventSex" || path.startsWith("meds.") || path.startsWith("abx.")) draw();
-    else renderOutputs();
-  }
-});
+  if (!p) return;
+  const a = b.dataset.a.split(":");
 
-document.addEventListener("click", e => {
-  const btn = e.target.closest("[data-a]");
-  if (!btn || !P()) return;
-  const p = P();
-  const [act, a1, a2] = btn.dataset.a.split(":");
-
-  if (act === "add") {
-    addEntry(a1);
-  } else if (act === "del") {
-    const idx = parseInt(a2, 10);
-    const arr = ARR(p, a1);
-    if (arr && arr[idx] !== undefined) {
-      const [removed] = arr.splice(idx, 1);
-      toTrash({ kind: "item", bed: p.bed, x: a1, item: removed });
-      if (a1 === "abx") syncAntibiotics(p, "abx");
-      else if (a1 === "meds") syncAntibiotics(p, "meds");
-      persist();
-      draw();
-    }
-  } else if (act === "entryedit") {
-    const idx = parseInt(a2, 10);
-    const arr = p[a1];
+  if (a[0] === "add") {
+    addEntry(a[1]);
+  } else if (a[0] === "entryedit") {
+    const arr = p[a[1]], idx = +a[2];
     if (arr && arr[idx]) {
       arr[idx].editing = !arr[idx].editing;
-      if (a1 === "abx") syncAntibiotics(p, "abx");
+      if (!arr[idx].editing && a[1] === "abx") syncAntibiotics(p, "abx");
+      if (!arr[idx].editing && a[1] === "anticoag") syncAnticoagulants(p);
       persist();
       draw();
     }
-  } else if (act === "mededit") {
-    const idx = parseInt(a1, 10);
+  } else if (a[0] === "mededit") {
+    const idx = +a[1];
     if (p.meds && p.meds[idx]) {
       p.meds[idx].editing = !p.meds[idx].editing;
-      if (isAntibioticEntry(p.meds[idx])) syncAntibiotics(p, "meds");
+      if (!p.meds[idx].editing) syncAntibiotics(p, "meds");
       persist();
       draw();
     }
-  } else if (act === "addmed") {
-    p.meds.push({ _syncId: makeSyncId("abx"), isAntibiotic: false, medType: "Other", drug: "", dose: "", route: "", frequency: "", date: "", indication: "", renal: "", editing: true });
+  } else if (a[0] === "del") {
+    const arr = ARR(p, a[1]), idx = +a[2], removed = arr[idx];
+    if (!removed) return;
+    toTrash({ kind: "item", bed: p.bed, x: a[1], item: removed });
+    arr.splice(idx, 1);
+    if (a[1] === "abx" || a[1] === "meds") syncAntibiotics(p, a[1]);
+    if (a[1] === "anticoag" || a[1] === "meds") syncAnticoagulants(p);
     persist();
     draw();
-  } else if (act === "addlab") {
-    const name = prompt("Laboratory test name:");
-    if (!name || !name.trim()) return;
-    const unit = prompt("Unit (optional):") || "";
-    p.investigations.laboratory.push({ name: name.trim(), date: "", result: "", unit: unit.trim(), trend: "", lastResult: "", last2: "", last3: "" });
+  } else if (a[0] === "echo") {
+    p.cardio.echo.enabled = (a[1] === "on");
     persist();
     draw();
-  } else if (act === "addrad") {
-    const name = prompt("Imaging / radiology study name:");
-    if (!name || !name.trim()) return;
-    p.investigations.radiology.push({ name: name.trim(), date: "", result: "" });
+  } else if (a[0] === "wean") {
+    if (a[1] === "on") p.wean = { enabled: true };
+    else {
+      if (!confirm("Remove the weaning check for this patient?")) return;
+      p.wean = { enabled: false };
+    }
     persist();
     draw();
-  } else if (act === "echo") {
-    p.cardio.echo.enabled = (a1 === "on");
+  } else if (a[0] === "addlab") {
+    p.investigations.laboratory.push({ name: "Lab test", date: "", result: "", unit: "", trend: "", lastResult: "", last2: "", last3: "" });
     persist();
     draw();
-  } else if (act === "wean") {
-    if (!p.wean || typeof p.wean !== "object") p.wean = {};
-    p.wean.enabled = (a1 === "on");
+  } else if (a[0] === "addrad") {
+    p.investigations.radiology.push({ name: "Imaging", date: "", result: "" });
     persist();
     draw();
-  } else if (act === "ac") {
-    p.acType = a1;
+  } else if (a[0] === "snap") {
+    p.trend.push({ t: new Date().toISOString().slice(0, 16), v: snap(p) });
+    p.trend = p.trend.slice(-60);
+    persist();
+    renderOutputs();
+    alert("Snapshot saved.");
+  } else if (a[0] === "addmed") {
+    p.meds.push({ _syncId: makeSyncId("med"), isAntibiotic: false, medType: "Other", drug: "", dose: "", route: "", frequency: "", date: "", indication: "", renal: "", editing: true });
     persist();
     draw();
-  } else if (act === "addplan") {
-    p.plans.push({ text: "", done: false });
+  } else if (a[0] === "ac") {
+    p.acType = (p.acType === a[1]) ? "" : a[1];
+    syncAnticoagulants(p);
     persist();
     draw();
-  } else if (act === "clearplans") {
-    if (!p.plans.length || !confirm("Remove all plan items?")) return;
-    p.plans = [];
-    persist();
-    draw();
-  } else if (act === "tpl") {
-    const sel = $("tplSel"), k = sel && sel.value;
-    if (!k || !TPL[k]) { alert("Select a template first."); return; }
-    TPL[k].forEach(text => {
-      if (!p.plans.some(x => x.text === text)) p.plans.push({ text, done: false });
-    });
+  } else if (a[0] === "addscore") {
+    const sel = $("scoreSel"), n = sel && sel.value;
+    if (!n) { alert("Select a score first."); return; }
+    const av = autoScore(n, p);
+    p.scoreList.push({ name: n, value: av !== null ? String(av) : "", note: "", comps: {} });
     sel.value = "";
     persist();
     draw();
-  } else if (act === "resetchk") {
-    if (!confirm("Uncheck all daily checklist items?")) return;
-    p.checks = {};
-    persist();
-    draw();
-  } else if (act === "addscore") {
-    const sel = $("scoreSel"), name = sel && sel.value;
-    if (!name) { alert("Select a score first."); return; }
-    p.scoreList.push({ name, value: "", comps: {}, note: "" });
-    sel.value = "";
-    persist();
-    draw();
-  } else if (act === "autosc") {
-    const idx = parseInt(a1, 10), it = p.scoreList[idx];
+  } else if (a[0] === "autosc") {
+    const it = p.scoreList[+a[1]];
     if (!it) return;
     const d = SD[it.name];
     if (d && d.c) {
       it.comps = {};
-      d.c.forEach(([, f], j) => {
-        const v = f(p);
-        if (v !== null) it.comps[j] = String(v);
-      });
+      d.c.forEach(([, f], j) => { const v = f(p); if (v !== null && v !== undefined) it.comps[j] = String(v); });
     } else {
-      const v = autoScore(it.name, p);
-      if (v !== null) it.value = String(v);
+      const av = autoScore(it.name, p);
+      if (av !== null) { it.value = String(av); it.manual = false; }
     }
     persist();
     draw();
-  } else if (act === "snap") {
-    p.trend.push({ t: new Date().toISOString().slice(0, 16), v: snap(p) });
-    p.trend = p.trend.slice(-60);
+  } else if (a[0] === "tpl") {
+    const sel = $("tplSel"), k = sel && sel.value;
+    if (!k || !TPL[k]) { alert("Choose a template first."); return; }
+    TPL[k].forEach(t => p.plans.push({ text: t, done: false }));
+    sel.value = "";
     persist();
     draw();
-  } else if (act === "prevsbar") {
-    const last = (p.history || [])[p.history.length - 1];
-    if (!last) { alert("No archived SBAR yet. Use New day to archive today's SBAR."); return; }
-    $("sbar").value = `Archived (${last.d}):\n\n${last.sbar}`;
+  } else if (a[0] === "addplan") {
+    p.plans.push({ text: "", done: false });
+    persist();
+    draw();
+  } else if (a[0] === "clearplans") {
+    if (!p.plans.length) return;
+    if (!confirm("Remove all plan checklist items for this patient?")) return;
+    p.plans = [];
+    persist();
+    draw();
+  } else if (a[0] === "resetchk") {
+    if (!confirm("Uncheck all daily checklist items?")) return;
+    p.checks = {};
+    persist();
+    draw();
+  } else if (a[0] === "prevsbar") {
+    const h = p.history || [];
+    if (!h.length) { alert("No earlier SBAR saved yet. Use New day to save one."); return; }
+    const last = h[h.length - 1];
+    $("sbar").value = `--- Archived ${last.d} ---\n` + last.sbar;
   }
 });
 
-/* ---------- Startup ---------- */
+$("imp").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0];
+  if (f) importBackupFile(f);
+  e.target.value = "";
+});
+
+data.forEach(p => {
+  ensure(p);
+  syncAntibiotics(p, "both");
+  syncAnticoagulants(p);
+});
+if (!bad && data.length) persist();
 renderList();
 renderTrash();
-if (data.length) openPatient(0);
+setInterval(() => {
+  if (active !== null && P()) {
+    const p = P();
+    const infEl = $("infPassAlert");
+    const medEl = $("medPassAlert");
+    if (infEl) infEl.innerHTML = abxPassAlertHTML(p);
+    if (medEl) medEl.innerHTML = abxPassAlertHTML(p);
+  }
+}, 60000);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>
