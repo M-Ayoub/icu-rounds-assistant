@@ -3,122 +3,152 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123047">
+<meta name="theme-color" content="#2c353d">
 <title>ICU Rounds</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <style>
-:root{--fs:15px;--sand-tag:#9c7435;--sand-tag-dark:#e3be7d}
+:root{
+  --fs:15px;
+  --graphite:#2c353d;
+  --graphite-deep:#1f262c;
+  --graphite-soft:#46535e;
+  --mist:#eef2f5;
+  --mist-surface:#f7f9fb;
+  --mist-card:#ffffff;
+  --mist-border:#d7dfe6;
+  --ink:#1e262d;
+  --ink-muted:#5c6b77;
+  --sand:#9c7435;
+  --sand-soft:#f7f1e5;
+  --sand-border:#e2d1b0;
+  --sand-dark:#e3be7d;
+  --elev-1:0 1px 2px rgba(31,38,44,.08),0 1px 3px rgba(31,38,44,.06);
+  --elev-2:0 3px 8px rgba(31,38,44,.12),0 1px 2px rgba(31,38,44,.08);
+  --elev-3:0 6px 16px rgba(31,38,44,.16),0 2px 4px rgba(31,38,44,.1);
+}
 *{box-sizing:border-box}
 html{scroll-padding-top:8px}
-body{font-family:system-ui,Arial,sans-serif;background:#f2f5f7;color:#17212b;margin:0}
-header{background:#123047;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-header h2{margin:0 0 2px;color:#fff}
-header small{opacity:.88}
-header button{min-height:36px;margin:0 0 0 4px;padding:6px 10px}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--mist);color:var(--ink);margin:0;line-height:1.45}
+header{background:var(--graphite);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:var(--elev-2)}
+header h2{margin:0 0 2px;color:#fff;font-weight:700;letter-spacing:.01em}
+header small{opacity:.88;color:#dce3e9}
+header button{min-height:36px;margin:0 0 0 4px;padding:6px 10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+header button:hover{background:rgba(255,255,255,.2)}
 main{max-width:720px;margin:auto;padding:12px}
 @media(min-width:900px){main{max-width:860px}}
 
-section{background:#fff;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(18,48,71,.08)}
-h3{margin:0 0 8px;color:var(--sand-tag)}
-h4{margin:16px 0 6px;color:var(--sand-tag);font-size:15px}
-.metric-hl{color:var(--sand-tag);font-weight:800}
-label{display:block;font-weight:600;font-size:calc(var(--fs) - 2px);margin-top:10px}
-input,textarea,select{width:100%;padding:10px;margin-top:4px;border:1px solid #bbb;border-radius:7px;font:inherit;font-size:var(--fs);background:#fff;color:#17212b}
+section{background:var(--mist-card);border:1px solid var(--mist-border);border-radius:14px;padding:16px;margin:14px 0;box-shadow:var(--elev-1)}
+h3{margin:0 0 10px;color:var(--sand);font-weight:700;letter-spacing:.01em}
+h4{margin:16px 0 8px;color:var(--sand);font-size:15px;font-weight:700}
+.metric-hl{color:var(--sand);font-weight:800}
+label{display:block;font-weight:600;font-size:calc(var(--fs) - 2px);margin-top:10px;color:var(--graphite-soft)}
+input,textarea,select{width:100%;padding:10px 12px;margin-top:4px;border:1px solid var(--mist-border);border-radius:10px;font:inherit;font-size:var(--fs);background:var(--mist-surface);color:var(--ink);transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease}
 textarea{min-height:70px}
-input:focus,textarea:focus,select:focus{outline:2px solid #5aa9d6;outline-offset:1px}
-button{padding:10px 14px;min-height:42px;background:#145b78;color:#fff;border:0;border-radius:7px;margin:4px 4px 4px 0;font:inherit;cursor:pointer}
-button.x{background:#a12622}
-button.g{background:#5c6b78}
-button.sm{min-height:34px;padding:4px 12px;margin:0}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--graphite);box-shadow:0 0 0 3px rgba(44,53,61,.16);background:var(--mist-card)}
+button{padding:10px 14px;min-height:42px;background:var(--graphite);color:#fff;border:0;border-radius:10px;margin:4px 4px 4px 0;font:inherit;font-weight:600;cursor:pointer;box-shadow:var(--elev-1);transition:background-color .15s ease,box-shadow .15s ease,transform .06s ease}
+button:hover{background:var(--graphite-deep);box-shadow:var(--elev-2)}
+button:active{transform:translateY(1px)}
+button.x{background:#9b2c2c}
+button.x:hover{background:#7f2222}
+button.g{background:#667480}
+button.g:hover{background:#525f6a}
+button.sm{min-height:34px;padding:4px 12px;margin:0;border-radius:8px;font-size:13px}
 
-.warn{background:#fff0cc;padding:12px;border-radius:8px;font-size:13px;line-height:1.5}
-.pt{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #e5e9ed}
+.warn{background:var(--sand-soft);border:1px solid var(--sand-border);color:var(--ink);padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5;box-shadow:var(--elev-1)}
+.pt{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--mist-border)}
+.pt:last-child{border-bottom:0}
 .pt span{flex:1;min-width:0;overflow-wrap:anywhere}
 .pt button{margin:0}
 
-details{background:#fff;border:1px solid #dfe7ee;border-radius:12px;margin:10px 0;overflow:visible;box-shadow:0 1px 3px rgba(18,48,71,.08)}
-details>summary{list-style:none;padding:14px;background:#123047;color:#fff;font-weight:700;font-size:16px;cursor:pointer;display:flex;gap:10px;position:sticky;top:0;z-index:20;border-radius:11px;box-shadow:0 3px 10px rgba(8,28,42,.18);isolation:isolate;transition:box-shadow .18s ease}
+details{background:var(--mist-card);border:1px solid var(--mist-border);border-radius:14px;margin:12px 0;overflow:visible;box-shadow:var(--elev-1)}
+details>summary{list-style:none;padding:14px 16px;background:var(--graphite);color:#fff;font-weight:700;font-size:16px;cursor:pointer;display:flex;gap:10px;position:sticky;top:0;z-index:20;border-radius:13px;box-shadow:var(--elev-2);isolation:isolate;transition:box-shadow .18s ease,background-color .15s ease}
+details>summary:hover{background:var(--graphite-deep)}
 details>summary::-webkit-details-marker{display:none}
-details>summary::after{content:"+";margin-left:auto;color:#fff}
-details[open]>summary{border-radius:11px 11px 7px 7px;box-shadow:0 4px 12px rgba(8,28,42,.22)}
+details>summary::after{content:"+";margin-left:auto;color:var(--sand-dark);font-weight:800}
+details[open]>summary{border-radius:13px 13px 9px 9px;box-shadow:var(--elev-3)}
 details[open]>summary::after{content:"−"}
-.body{padding:4px 14px 14px}
+.body{padding:6px 16px 16px}
 .body details{margin:10px 0 0}
-.body details>summary{background:#2f6485;color:#fff;padding:12px;font-size:15px;top:0;z-index:21}
-.body details.sub>summary{background:#e6eef4;color:#fff}
+.body details>summary{background:var(--graphite-soft);color:#fff;padding:12px 14px;font-size:15px;top:0;z-index:21}
+.body details>summary:hover{background:var(--graphite)}
+.body details.sub>summary{background:#dfe6ec;color:#fff;box-shadow:var(--elev-1)}
 
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .abg-grid{display:grid;grid-template-columns:minmax(76px,1.1fr) repeat(3,minmax(0,1fr));gap:5px 7px;align-items:center;min-width:0}
-.abg-head{font-size:10px;font-weight:800;text-align:center;color:var(--sand-tag)}
-.abg-name{font-size:12px;font-weight:800;color:#103954;background:#eaf5fb;border-radius:6px;padding:7px 5px}
+.abg-head{font-size:10px;font-weight:800;text-align:center;color:var(--sand);text-transform:uppercase;letter-spacing:.04em}
+.abg-name{font-size:12px;font-weight:800;color:var(--graphite);background:#e3eaef;border-radius:8px;padding:7px 6px}
 .abg-grid label{font-size:10px;min-width:0;margin:0}
 .abg-grid input{font-size:12px;padding:6px 4px;margin-top:0;min-width:0;text-align:center}
-.abg-grid .abg-prev{background:#f3f6f8}
+.abg-grid .abg-prev{background:#e9eff3}
 
-.med-row{border:1px solid #dce6ed;border-radius:8px;padding:8px;margin:7px 0;background:#f7fafc}
+.med-group-sep{height:1px;background:linear-gradient(90deg,transparent,var(--sand-border),var(--mist-border),transparent);margin:14px 0 6px}
+.med-group-label{display:flex;align-items:center;gap:8px;margin:10px 0 6px;font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--sand)}
+.med-group-label::after{content:"";flex:1;height:1px;background:var(--mist-border)}
+.med-type-pill{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--sand-soft);color:var(--sand);border:1px solid var(--sand-border)}
+.med-row{border:1px solid var(--mist-border);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--mist-surface);box-shadow:var(--elev-1)}
 .med-summary{display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-width:0}
-.med-summary .med-name{font-size:18px;font-weight:900;color:var(--sand-tag);letter-spacing:.1px;min-width:70px;flex:1 1 35%;overflow-wrap:anywhere}
-.med-summary .med-details{font-size:12px;color:#526879;flex:1 1 100%;order:3;min-width:0;line-height:1.55;overflow-wrap:anywhere}
+.med-summary .med-name{font-size:17px;font-weight:800;color:var(--sand);letter-spacing:.1px;min-width:70px;flex:1 1 35%;overflow-wrap:anywhere}
+.med-summary .med-details{font-size:12px;color:var(--ink-muted);flex:1 1 100%;order:3;min-width:0;line-height:1.55;overflow-wrap:anywhere}
 .med-summary button{flex:none}
-.med-details .entry-value{font-size:14px;font-weight:800;color:#103954}
+.med-details .entry-value{font-size:14px;font-weight:800;color:var(--graphite)}
 .med-details .entry-part{display:inline-block;margin:2px 8px 2px 0}
-.med-edit{border-top:1px solid #dce6ed;margin-top:8px;padding-top:6px}
+.med-edit{border-top:1px solid var(--mist-border);margin-top:10px;padding-top:8px}
 .med-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
 .med-grid label{min-width:0}
-.med-grid input,.med-grid select,.med-grid textarea{padding:7px;font-size:13px}
-.abx-copy-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(90px,auto) minmax(100px,1fr);gap:7px;align-items:center;padding:7px 9px;margin:5px 0;background:#fbf6ec;border:1px solid #e6d6b5;border-radius:7px;font-size:12px;color:var(--sand-tag)}
+.med-grid input,.med-grid select,.med-grid textarea{padding:8px 10px;font-size:13px}
+.abx-copy-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(90px,auto) minmax(100px,1fr);gap:7px;align-items:center;padding:8px 10px;margin:6px 0;background:var(--sand-soft);border:1px solid var(--sand-border);border-radius:10px;font-size:12px;color:var(--sand)}
 .abx-copy-row b,.abx-copy-row span{overflow-wrap:anywhere}
-.abx-badge{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#f8ebd0;color:var(--sand-tag)}
-.wean-box{border:1px solid #e6d6b5;background:#fcf9f2;border-radius:10px;padding:10px 12px;margin:10px 0}
+.abx-badge{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--sand-soft);color:var(--sand);border:1px solid var(--sand-border)}
+.wean-box{border:1px solid var(--sand-border);background:var(--sand-soft);border-radius:12px;padding:12px 14px;margin:12px 0;box-shadow:var(--elev-1)}
 .wean-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
-.wean-head b{color:var(--sand-tag)}
+.wean-head b{color:var(--sand);font-size:14px}
 
 @media(max-width:420px){
   .g2,.med-grid,.calc-inputs{grid-template-columns:1fr}
   .abg-grid{grid-template-columns:minmax(65px,.9fr) repeat(3,minmax(0,1fr));gap:4px}
   .abg-grid input{font-size:11px;padding:6px 2px}
-  .abg-name{font-size:11px;padding:6px 3px}
+  .abg-name{font-size:11px;padding:6px 4px}
 }
 
 .scroll{overflow-x:auto}
 .lab{display:grid;grid-template-columns:64px 108px 76px 54px 46px 62px 62px 62px;gap:6px;min-width:590px;margin-bottom:6px;align-items:start}
 .rad{display:grid;grid-template-columns:70px 120px 1fr;gap:6px;min-width:380px;margin-bottom:6px}
-.lab input,.lab select,.rad input{margin:0;padding:7px 5px;font-size:12px}
-.nm{background:#ade3ff;color:#103954;font-weight:700;font-size:12px;padding:9px 6px;border-radius:7px}
+.lab input,.lab select,.rad input{margin:0;padding:7px 6px;font-size:12px}
+.nm{background:#dce6ee;color:var(--graphite);font-weight:700;font-size:12px;padding:9px 6px;border-radius:8px;border:1px solid var(--mist-border)}
 .fl{display:block;font-size:10px;font-weight:800;text-align:center;margin-top:2px}
-.hi{color:#c62828}
-.lo{color:#1769aa}
+.hi{color:#b91c1c}
+.lo{color:#1d5b8c}
 .ok{color:#187448}
-.na{color:#718096}
+.na{color:var(--ink-muted)}
 .trend[data-v=up]{color:#16833d}
-.trend[data-v=down]{color:#d62828}
+.trend[data-v=down]{color:#b91c1c}
 
-.ent{background:#f4f8fb;border:1px solid #dce6ed;border-radius:9px;padding:4px 10px 10px;margin:10px 0}
-.out{background:#f2f6f9;border-radius:8px;padding:10px;margin-top:10px;font-size:var(--fs);line-height:1.5;overflow-x:auto}
-.r{padding:7px;margin:5px 0;border-radius:6px;background:#fff;border-left:4px solid #315f91;font-size:var(--fs)}
-.r.a{border-color:#c62828;background:#fff0ef}
-table{border-collapse:collapse;font-size:var(--fs);min-width:430px;width:100%;background:#fff}
-td,th{border:1px solid #dce5eb;padding:6px;text-align:left;vertical-align:top}
-th{background:#123047;color:#fff}
-.w{color:#b45309;font-weight:700}
+.ent{background:var(--mist-surface);border:1px solid var(--mist-border);border-radius:12px;padding:8px 12px 12px;margin:10px 0;box-shadow:var(--elev-1)}
+.out{background:var(--mist-surface);border:1px solid var(--mist-border);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:var(--fs);line-height:1.5;overflow-x:auto}
+.r{padding:8px 10px;margin:6px 0;border-radius:8px;background:var(--mist-card);border:1px solid var(--mist-border);border-left:4px solid var(--graphite);font-size:var(--fs)}
+.r.a{border-color:#e6b8b6;border-left-color:#b91c1c;background:#fdf2f2}
+table{border-collapse:collapse;font-size:var(--fs);min-width:430px;width:100%;background:var(--mist-card);border-radius:10px;overflow:hidden}
+td,th{border:1px solid var(--mist-border);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:var(--graphite);color:#fff}
+.w{color:var(--sand);font-weight:700}
 .gd{color:#18733b;font-weight:700}
-.small{font-size:12px;color:#647b8c;line-height:1.5}
-.al{background:#fff0ef;color:#a12622;border-left:4px solid #c62828;padding:7px;margin:5px 0;border-radius:6px;font-size:13px}
-.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px}
+.small{font-size:12px;color:var(--ink-muted);line-height:1.5}
+.al{background:#fdf2f2;color:#9b2c2c;border:1px solid #e6b8b6;border-left:4px solid #b91c1c;padding:8px 10px;margin:6px 0;border-radius:8px;font-size:13px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin-top:8px;color:var(--ink)}
 .chk input{width:auto;margin:0}
-.chk:has(input[type=checkbox]:checked){opacity:.32}
+.chk:has(input[type=checkbox]:checked){opacity:.36}
 .chk:has(input[type=checkbox]:checked) span{text-decoration:line-through}
-pre{white-space:pre-wrap;font:13px/1.55 system-ui}
+pre{white-space:pre-wrap;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 
 .pi{display:flex;gap:8px;align-items:center;margin:6px 0}
 .pi input[type=checkbox]{width:24px;height:24px;margin:0;flex:none}
 .pi input:not([type=checkbox]){margin:0}
 .pi button{margin:0}
-.pi.done{opacity:.28}
+.pi.done{opacity:.32}
 .pi.done input:not([type=checkbox]){text-decoration:line-through}
 
-#infoSvg svg{width:100%;height:auto;border:1px solid #dfe7ee;border-radius:10px;display:block;margin-bottom:8px}
+#infoSvg svg{width:100%;height:auto;border:1px solid var(--mist-border);border-radius:12px;display:block;margin-bottom:8px;box-shadow:var(--elev-1)}
 @media print{
   header,.warn,main>*:not(#sheet){display:none!important}
   body.pinfo main>#rec{display:block!important}
@@ -126,63 +156,80 @@ pre{white-space:pre-wrap;font:13px/1.55 system-ui}
   body.pinfo #infoBox>button{display:none}
 }
 
-#navRow{position:relative;z-index:4;display:flex;gap:6px;align-items:center;background:#fff;padding:6px 0;margin:0 0 10px;border-radius:9px}
+#navRow{position:relative;z-index:4;display:flex;gap:6px;align-items:center;background:var(--mist-surface);border:1px solid var(--mist-border);padding:6px;margin:0 0 10px;border-radius:12px;box-shadow:var(--elev-1)}
 #navRow button{flex:0 0 44px;margin:0}
 #navRow select{flex:1;min-width:0;margin:0}
 
-.abn{color:#c62828!important;border-color:#c62828!important;background:#fdecea!important;font-weight:800}
+.abn{color:#b91c1c!important;border-color:#b91c1c!important;background:#fdf2f2!important;font-weight:800}
 .chips{display:flex;flex-wrap:wrap}
 .chip{display:inline-flex;margin:3px 4px 3px 0}
 .chip input{display:none}
-.chip span{padding:7px 12px;border:1px solid #9fb3c2;border-radius:18px;font-size:13px;font-weight:600;cursor:pointer}
-.chip input:checked+span{background:#145b78;color:#fff;border-color:#145b78}
+.chip span{padding:7px 12px;border:1px solid var(--mist-border);background:var(--mist-surface);color:var(--graphite);border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s ease}
+.chip input:checked+span{background:var(--graphite);color:#fff;border-color:var(--graphite)}
 .seg{display:flex;gap:6px;margin:8px 0}
-.seg button{flex:1;margin:0;background:#dde6ed;color:#123047}
-.seg button.on{background:#145b78;color:#fff}
+.seg button{flex:1;margin:0;background:#dfe6ec;color:var(--graphite);box-shadow:none}
+.seg button.on{background:var(--graphite);color:#fff;box-shadow:var(--elev-1)}
 
 .calc-select{margin:4px 0 10px}
 .calc-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
-.calc-result{border:1px solid #c9dce8;border-left:5px solid #145b78;background:#eef6fa;border-radius:10px;padding:12px;margin-top:12px}
-.calc-result .calc-value{font-size:22px;font-weight:900;color:var(--sand-tag);overflow-wrap:anywhere}
-.calc-result .calc-rec{margin-top:8px;font-size:13px;line-height:1.5}
+.calc-result{border:1px solid var(--sand-border);border-left:5px solid var(--sand);background:var(--sand-soft);border-radius:12px;padding:12px 14px;margin-top:12px;box-shadow:var(--elev-1)}
+.calc-result .calc-value{font-size:22px;font-weight:900;color:var(--sand);overflow-wrap:anywhere}
+.calc-result .calc-rec{margin-top:8px;font-size:13px;line-height:1.5;color:var(--ink)}
 
 .trash-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}
 .trash-head h4{margin:0}
 
-body.dark{background:#10161c;color:#e6edf3}
-body.dark section,body.dark details,body.dark .ent,body.dark table,body.dark #navRow{background:#1a232c;color:#e6edf3;border-color:#2a3744}
+body.dark{
+  --graphite:#28323b;
+  --graphite-deep:#192026;
+  --graphite-soft:#394652;
+  --mist:#14191e;
+  --mist-surface:#1a2128;
+  --mist-card:#202831;
+  --mist-border:#313d49;
+  --ink:#e6edf3;
+  --ink-muted:#9fb0bf;
+  --sand:var(--sand-dark);
+  --sand-soft:#2d261b;
+  --sand-border:#59472b;
+  --elev-1:0 1px 2px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.25);
+  --elev-2:0 3px 8px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.3);
+  --elev-3:0 6px 16px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.35);
+}
+body.dark section,body.dark details,body.dark .ent,body.dark table,body.dark #navRow{background:var(--mist-card);color:var(--ink);border-color:var(--mist-border)}
 body.dark h2,body.dark details>summary,body.dark .body details>summary{color:#fff}
-body.dark h3,body.dark h4,body.dark .metric-hl,body.dark .abg-head,body.dark .abx-copy-row,body.dark .abx-badge,body.dark .calc-result .calc-value,body.dark .wean-head b,body.dark .med-summary .med-name{color:var(--sand-tag-dark)}
-body.dark .body details.sub>summary{background:#26384a;color:#fff}
-body.dark input,body.dark textarea,body.dark select{background:#0f171e;color:#e6edf3;border-color:#33424f}
-body.dark .out,body.dark .r{background:#212d38;color:#e6edf3}
-body.dark .r.a,body.dark .al{background:#3a1f1f;color:#ffb4ab}
-body.dark .nm{background:#1d4a63;color:#d6efff}
-body.dark .med-row{background:#202d38;border-color:#3b4c5b}
-body.dark .med-summary .med-details{color:#b5c5d1}
-body.dark .med-edit{border-color:#3b4c5b}
-body.dark .abx-copy-row{background:#2c2416;border-color:#5c4928}
-body.dark .abx-badge{background:#3c301c}
-body.dark .wean-box{background:#24211b;border-color:#564526}
-body.dark .warn{background:#3b3216;color:#ffe9a8}
-body.dark td,body.dark th{border-color:#2f3d4a}
-body.dark .small{color:#9fb0bf}
-body.dark .pt{border-color:#2a3744}
+body.dark h3,body.dark h4,body.dark .metric-hl,body.dark .abg-head,body.dark .abx-copy-row,body.dark .abx-badge,body.dark .med-group-label,body.dark .med-type-pill,body.dark .calc-result .calc-value,body.dark .wean-head b,body.dark .med-summary .med-name{color:var(--sand-dark)}
+body.dark .body details.sub>summary{background:#2d3944;color:#fff}
+body.dark input,body.dark textarea,body.dark select{background:var(--mist);color:var(--ink);border-color:var(--mist-border)}
+body.dark .out,body.dark .r{background:var(--mist-surface);color:var(--ink);border-color:var(--mist-border)}
+body.dark .r.a,body.dark .al{background:#3a1f1f;color:#ffb4ab;border-color:#683333}
+body.dark .nm{background:#283440;color:#dce6ee;border-color:#3a4957}
+body.dark .med-row{background:var(--mist-surface);border-color:var(--mist-border)}
+body.dark .med-summary .med-details{color:var(--ink-muted)}
+body.dark .med-edit{border-color:var(--mist-border)}
+body.dark .med-group-sep{background:linear-gradient(90deg,transparent,var(--sand-border),var(--mist-border),transparent)}
+body.dark .abx-copy-row{background:var(--sand-soft);border-color:var(--sand-border)}
+body.dark .abx-badge,.dark .med-type-pill{background:var(--sand-soft);border-color:var(--sand-border)}
+body.dark .wean-box{background:var(--sand-soft);border-color:var(--sand-border)}
+body.dark .warn{background:var(--sand-soft);color:var(--ink);border-color:var(--sand-border)}
+body.dark td,body.dark th{border-color:var(--mist-border)}
+body.dark .small{color:var(--ink-muted)}
+body.dark .pt{border-color:var(--mist-border)}
 body.dark .abn{background:#4a1d1d!important;color:#ff8a80!important}
-body.dark .seg button{background:#26384a;color:#e6edf3}
-body.dark .seg button.on{background:#2b7a9c;color:#fff}
-body.dark .chip span{border-color:#46607a}
-body.dark .calc-result{background:#1b3342;border-color:#34566b}
-body.dark .abg-name{background:#1d4a63;color:#d6efff}
-body.dark .abg-grid .abg-prev{background:#15202b}
-body.dark .med-details .entry-value{color:#b8e4ff}
+body.dark .seg button{background:#2a3540;color:var(--ink)}
+body.dark .seg button.on{background:#3d4d5c;color:#fff}
+body.dark .chip span{border-color:var(--mist-border);background:var(--mist-surface);color:var(--ink)}
+body.dark .calc-result{background:var(--sand-soft);border-color:var(--sand-border)}
+body.dark .abg-name{background:#283440;color:#dce6ee}
+body.dark .abg-grid .abg-prev{background:#151c22}
+body.dark .med-details .entry-value{color:#d8e4ee}
 </style>
 </head>
 <body>
 <header>
   <div>
     <h2>ICU Rounds Assistant</h2>
-    <small>Offline organizer for rounds · v19.5</small>
+    <small>Offline organizer for rounds · v19.6</small>
   </div>
   <div>
     <button class="g" onclick="toggleDark()" aria-label="Toggle dark mode">🌓</button>
@@ -394,6 +441,21 @@ const DRUGS = [
   "Norepinephrine (Noradrenaline)", "Epinephrine (Adrenaline)", "Vasopressin",
   "Dobutamine", "Dopamine", "Phenylephrine", "Milrinone", "Other"
 ];
+const MED_TYPES = [
+  "", "Antibiotic / Antimicrobial", "Fluids", "Analgesia / Sedation",
+  "Electrolyte / Metabolic", "GI / Nutrition", "Cardiovascular / Vasoactive",
+  "Anticoagulant", "Other"
+];
+const FLUID_NAME_RE = /\b(normal saline|0\.9%?\s*nacl|saline|ringer|lactated ringer|hartmann|plasmalyte|dextrose|glucose|d5w|d10w|albumin|colloid|gelofusine|fluid|bolus|maintenance fluid)\b/i;
+
+function getMedType(m) {
+  if (!m || typeof m !== "object") return "Other";
+  if (m.medType && String(m.medType).trim()) return String(m.medType).trim();
+  if (isAntibioticEntry(m)) return "Antibiotic / Antimicrobial";
+  const text = `${m.drug || ""} ${m.indication || ""}`.trim();
+  if (FLUID_NAME_RE.test(text)) return "Fluids";
+  return "Other";
+}
 
 const LISTS = {
   ecg: {
@@ -449,6 +511,7 @@ const LISTS = {
   meds: {
     r: 1, days: 1, n: "Medication", t: "Medication list",
     f: [
+      ["medType", "Medication type", "sel", MED_TYPES],
       ["drug", "Drug"], ["dose", "Dose / route / frequency"], ["date", "Start date", "date"],
       ["indication", "Indication"], ["renal", "Renal dose review", "sel", ["", "Not needed", "Needs review", "Reviewed"]]
     ]
@@ -540,6 +603,7 @@ const ABX_NAME_RE = /\b(meropenem|imipenem|ertapenem|doripenem|piperacillin|tazo
 
 function isAntibioticEntry(m) {
   if (!m || typeof m !== "object") return false;
+  if (m.medType === "Antibiotic / Antimicrobial") return true;
   if (m.isAntibiotic === true || m.isAntibiotic === "1") return true;
   if (m.isAntibiotic === false || m.isAntibiotic === "0") return false;
   const text = `${m.drug || ""} ${m.indication || ""}`.trim();
@@ -599,6 +663,7 @@ function syncAntibiotics(p, source = "both") {
     abxMedEntries.forEach(m => {
       if (!m._syncId) m._syncId = makeSyncId("abx");
       m.isAntibiotic = true;
+      if (!m.medType) m.medType = "Antibiotic / Antimicrobial";
     });
 
     const abxById = new Map(p.abx.map(a => [a._syncId, a]));
@@ -671,6 +736,7 @@ function syncAntibiotics(p, source = "both") {
         if (targetMed) {
           targetMed._syncId = a._syncId;
           targetMed.isAntibiotic = true;
+          if (!targetMed.medType) targetMed.medType = "Antibiotic / Antimicrobial";
           if (a.drug) targetMed.drug = a.drug;
           if (combinedDose) targetMed.dose = combinedDose;
           if (a.date) targetMed.date = a.date;
@@ -679,6 +745,7 @@ function syncAntibiotics(p, source = "both") {
           p.meds.push({
             _syncId: a._syncId,
             isAntibiotic: true,
+            medType: "Antibiotic / Antimicrobial",
             drug: a.drug,
             dose: combinedDose,
             route: a.route || "",
@@ -738,6 +805,7 @@ function ensure(p) {
     if (m.indication === undefined) m.indication = "";
     if (m.editing === undefined) m.editing = false;
     if (m.isAntibiotic === undefined) m.isAntibiotic = isAntibioticEntry(m);
+    if (m.medType === undefined) m.medType = m.isAntibiotic ? "Antibiotic / Antimicrobial" : (FLUID_NAME_RE.test(`${m.drug || ""} ${m.indication || ""}`) ? "Fluids" : "Other");
   });
   [...p.abx, ...p.anticoag].forEach(x => {
     if (!x || typeof x !== "object") return;
@@ -768,7 +836,7 @@ function fld([k, l, t = "text", o], base) {
   const v = getp(P(), path) ?? "";
   if (t === "bool") return `<label class="chk"><input type="checkbox" data-p="${path}"${v ? " checked" : ""}><span>${esc(l)}</span></label>`;
   if (t === "area") return `<label>${esc(l)}<textarea data-p="${path}">${esc(v)}</textarea></label>`;
-  if (t === "sel") return `<label>${esc(l)}<select data-p="${path}">${o.map(x => `<option value="${esc(x)}"${x === v ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label>`;
+  if (t === "sel") return `<label>${esc(l)}<select data-p="${path}">${o.map(x => `<option value="${esc(x)}"${x === v ? " selected" : ""}>${esc(x || "Select type...")}</option>`).join("")}</select></label>`;
   return `<label>${esc(l)}<input data-p="${path}" type="${t}"${t === "number" ? ' step="any" inputmode="decimal"' : ""} value="${esc(v)}"></label>`;
 }
 const T = (l, k, t, o) => fld([k, l, t, o], "");
@@ -878,7 +946,6 @@ function cards(p) {
     ]) +
     T("Auscultation notes", "ausc", "area") +
     T("Respiratory notes (mode, VT, RR, PEEP, FiO₂, P/F...)", "resp", "area") +
-    WEAN_PANEL +
     `<h4>Last CT chest (from Investigations)</h4><div id="ctChest" class="out"></div>`);
 
   const VENT = S("🫁 Ventilator monitoring",
@@ -891,7 +958,8 @@ function cards(p) {
       ["totalPeep", "Total PEEP", "number"], ["paO2", "PaO₂ (mmHg)", "number"],
       ["ieRatio", "I:E ratio"]
     ]) +
-    `<p class="small">Sex is set in the first card. If PaO₂ or FiO₂ are empty here, the ABG values are used.</p><div id="ventOut" class="out"></div>`);
+    `<p class="small">Sex is set in the first card. If PaO₂ or FiO₂ are empty here, the ABG values are used.</p><div id="ventOut" class="out"></div>` +
+    WEAN_PANEL);
 
   const ABD = S("🫃 Abdomen",
     grid([
@@ -1256,17 +1324,47 @@ const mkList = p => {
   return out;
 };
 
+function renderMedRow(m, i) {
+  const mType = getMedType(m);
+  const isAbx = isAntibioticEntry(m);
+  const badge = isAbx
+    ? `<span class="abx-badge">Antimicrobial · Synced</span>`
+    : `<span class="med-type-pill">${esc(mType)}</span>`;
+  const details = [
+    m.dose && `<span class="entry-part"><b class="metric-hl">Dose:</b> <span class="entry-value">${esc(m.dose)}</span></span>`,
+    m.route && `<span class="entry-part"><b class="metric-hl">Route:</b> <span class="entry-value">${esc(m.route)}</span></span>`,
+    m.frequency && `<span class="entry-part"><b class="metric-hl">Freq:</b> <span class="entry-value">${esc(m.frequency)}</span></span>`,
+    m.indication && `<span class="entry-part"><b class="metric-hl">Indication:</b> <span class="entry-value">${esc(m.indication)}</span></span>`
+  ].filter(Boolean).join("");
+  const editor = m.editing
+    ? `<div class="med-edit"><div class="med-grid">${[
+        ["medType", "Medication type", "sel", MED_TYPES],
+        ["drug", "Medication name"],
+        ["dose", "Dose"],
+        ["route", "Route"],
+        ["frequency", "Frequency"],
+        ["indication", "Indication (optional)"],
+        ["isAntibiotic", "Antimicrobial (syncs with Infection card)", "bool"]
+      ].map(([k, l, t, o]) => fld([k, l, t, o], "meds." + i)).join("")}</div><button class="g sm" data-a="mededit:${i}">Done</button></div>`
+    : "";
+  return `<div class="med-row"><div class="med-summary"><span class="med-name">${esc(m.drug || "New medication")}${badge}</span><span class="med-details">${details || "Details not entered"}</span><button class="g sm" data-a="mededit:${i}">Edit</button><button class="x sm" data-a="del:meds:${i}" aria-label="Remove medication">×</button></div>${editor}</div>`;
+}
+
 const medsHTML = p => {
   const antibiotics = (p.abx || []).filter(x => x.drug || x.date || x.dose);
-  const abxHTML = `<h4><span class="metric-hl">Antimicrobials</span> (synced with Infection card)</h4><p class="small">Changes in either Medications or Infection automatically stay in sync.</p>${antibiotics.length ? antibiotics.map(x => `<div class="abx-copy-row"><b>${esc(x.drug || "Antibiotic")}</b><span>${esc(x.date || "Start date not entered")}</span><span>${esc([x.dose, x.route, x.frequency].filter(Boolean).join(" ") || "Dose not entered")}</span></div>`).join("") : `<p class="small">No antimicrobials entered yet. Add an antibiotic in Infection or check "Antibiotic" when adding/editing a medication below.</p>`}`;
-  const meds = (p.meds || []).map((m, i) => {
-    const isAbx = isAntibioticEntry(m);
-    const badge = isAbx ? `<span class="abx-badge">Antimicrobial · Synced</span>` : "";
-    const details = [m.dose, m.route, m.frequency, m.indication].filter(Boolean).map(esc).join(" · ");
-    const editor = m.editing ? `<div class="med-edit"><div class="med-grid">${[["drug", "Medication name"], ["dose", "Dose"], ["route", "Route"], ["frequency", "Frequency"], ["indication", "Indication (optional)"], ["isAntibiotic", "Antimicrobial (syncs with Infection card)", "bool"]].map(([k, l, t]) => fld([k, l, t], "meds." + i)).join("")}</div><button class="g sm" data-a="mededit:${i}">Done</button></div>` : "";
-    return `<div class="med-row"><div class="med-summary"><span class="med-name">${esc(m.drug || "New medication")}${badge}</span><span class="med-details">${details || "Details not entered"}</span><button class="g sm" data-a="mededit:${i}">Edit</button><button class="x sm" data-a="del:meds:${i}" aria-label="Remove medication">×</button></div>${editor}</div>`;
-  }).join("");
-  return abxHTML + `<h4>Other medications</h4>${meds}<button data-a="addmed">+ Add medication</button>`;
+  const abxHTML = `<div class="med-group-label"><span class="metric-hl">Antimicrobials (synced with Infection card)</span></div><p class="small">Changes in either Medications or Infection automatically stay in sync.</p>${antibiotics.length ? antibiotics.map(x => `<div class="abx-copy-row"><b>${esc(x.drug || "Antibiotic")}</b><span>${esc(x.date || "Start date not entered")}</span><span>${esc([x.dose, x.route, x.frequency].filter(Boolean).join(" ") || "Dose not entered")}</span></div>`).join("") : `<p class="small">No antimicrobials entered yet. Add an antibiotic in Infection or select "Antibiotic / Antimicrobial" when adding/editing a medication below.</p>`}`;
+
+  const indexedMeds = (p.meds || []).map((m, i) => ({ m, i }));
+  const fluidMeds = indexedMeds.filter(({ m }) => getMedType(m) === "Fluids");
+  const otherMeds = indexedMeds.filter(({ m }) => getMedType(m) !== "Fluids");
+
+  const fluidsSection = `<div class="med-group-sep"></div><div class="med-group-label"><span class="metric-hl">Fluids</span></div>` +
+    (fluidMeds.length ? fluidMeds.map(({ m, i }) => renderMedRow(m, i)).join("") : `<p class="small">No fluids listed yet.</p>`);
+
+  const otherSection = `<div class="med-group-sep"></div><div class="med-group-label"><span class="metric-hl">Other medications</span></div>` +
+    (otherMeds.length ? otherMeds.map(({ m, i }) => renderMedRow(m, i)).join("") : `<p class="small">No other medications listed yet.</p>`);
+
+  return abxHTML + fluidsSection + otherSection + `<div style="margin-top:12px"><button data-a="addmed">+ Add medication</button></div>`;
 };
 
 function acHTML(p) {
@@ -1470,14 +1568,14 @@ function infoData(p) {
   const bal = Number.isFinite(inn) && Number.isFinite(out) ? inn - out : NaN;
 
   return [
-    { t: "CNS", e: "🧠", col: "#8a55b8", l: [g.gcs !== null && `GCS ${g.gcs} (E${s.gcsE}V${s.gcsV}M${s.gcsM})`, s.rass && `RASS ${s.rass}`, p.sedation && p.sedation !== "None" && p.sedation, p.pupils, p.seizures && p.seizures !== "None" && p.seizures, ct(/ct\s*brain/i, "CT brain")] },
-    { t: "Cardiovascular", e: "❤️", col: "#c9474b", l: [v.sbp && v.dbp && `BP ${v.sbp}/${v.dbp}`, k.map !== null && `MAP ${k.map.toFixed(0)}`, v.hr && `HR ${v.hr}`, v.rhythm, k.si !== null && `SI ${k.si.toFixed(2)}`, ...c.vasoactive.filter(d => d.trend !== "Stopped" && d.drug).map(d => `${d.drug.split(" ")[0]} ${d.dose || ""}`), ct(/echo/i, "Echo")] },
-    { t: "Respiratory", e: "🫁", col: "#1f9aa8", l: [p.respSupport, p.spo2 && `SpO₂ ${p.spo2}%`, p.breathSounds, p.ventMode, p.setVT && `VT ${p.setVT}`, p.setPEEP && `PEEP ${p.setPEEP}`, p.fio2Percent && `FiO₂ ${p.fio2Percent}%`, pf !== null && `P/F ${pf.toFixed(0)}`, p.wean && p.wean.sbt && `SBT: ${p.wean.sbt}`, ct(/ct\s*chest/i, "CT chest")] },
-    { t: "Abdomen", e: "🫃", col: "#d4a02b", l: [p.palpation, p.bowelSounds && `Bowel sounds ${p.bowelSounds.toLowerCase()}`, p.feeding, p.stool, p.rbs && `RBS ${p.rbs}`] },
-    { t: "Infection", e: "🦠", col: "#e07a2f", l: [p.temp && `T ${p.temp}°C`, ...mkList(p), ...p.abx.filter(x => x.drug).map(x => `${x.drug}${x.date ? " D" + dayN(x.date) : ""}`), ...p.cultures.filter(x => x.organism).map(x => `${x.type || "Cx"}: ${x.organism}`)] },
-    { t: "Investigations", e: "🧪", col: "#2f6fcf", l: [...p.investigations.laboratory.map(it => { const f = labFlag(it, p); return f[1] === "hi" || f[1] === "lo" ? `${it.name} ${it.result}${f[1] === "hi" ? "↑" : "↓"}` : ""; }), a.pH && `ABG pH ${a.pH} CO₂ ${a.PaCO2 || "—"} HCO₃ ${a.HCO3 || "—"}`, a.Lactate && `Lactate ${a.Lactate}`, (n => n && `${n} imaging result(s)`)(p.investigations.radiology.filter(r => r.result).length)] },
-    { t: "Lines & support", e: "🔌", col: "#5c6b78", l: [...p.lines.map(x => `${x.type || "Line"}${x.date ? " D" + dayN(x.date) : ""}`), p.acType === "Pharmacological" ? p.anticoag.map(x => (x.drug || "").split(" ")[0]).join("/") || "Anticoagulated" : p.acType === "Mechanical" ? "Mechanical VTE prophylaxis" : "", Number.isFinite(bal) && `Fluid balance ${bal > 0 ? "+" : ""}${bal} mL`] },
-    { t: "Scores & plan", e: "📝", col: "#3a9d4a", l: [g.n > 0 && `SOFA ${g.total}${g.n < 6 ? "*" : ""}`, ...p.scoreList.filter(x => !["SOFA", "GCS", "RASS"].includes(x.name)).map(x => `${x.name} ${scoreVal(p, x)}`), open.length && `${open.length} open plan(s)`, ...open.slice(0, 2).map(x => x.text), tk > 0 && `Checklist ${tk}/${CHK.length}`] }
+    { t: "CNS", e: "🧠", col: "#5b6875", l: [g.gcs !== null && `GCS ${g.gcs} (E${s.gcsE}V${s.gcsV}M${s.gcsM})`, s.rass && `RASS ${s.rass}`, p.sedation && p.sedation !== "None" && p.sedation, p.pupils, p.seizures && p.seizures !== "None" && p.seizures, ct(/ct\s*brain/i, "CT brain")] },
+    { t: "Cardiovascular", e: "❤️", col: "#9b2c2c", l: [v.sbp && v.dbp && `BP ${v.sbp}/${v.dbp}`, k.map !== null && `MAP ${k.map.toFixed(0)}`, v.hr && `HR ${v.hr}`, v.rhythm, k.si !== null && `SI ${k.si.toFixed(2)}`, ...c.vasoactive.filter(d => d.trend !== "Stopped" && d.drug).map(d => `${d.drug.split(" ")[0]} ${d.dose || ""}`), ct(/echo/i, "Echo")] },
+    { t: "Respiratory", e: "🫁", col: "#3c5468", l: [p.respSupport, p.spo2 && `SpO₂ ${p.spo2}%`, p.breathSounds, p.ventMode, p.setVT && `VT ${p.setVT}`, p.setPEEP && `PEEP ${p.setPEEP}`, p.fio2Percent && `FiO₂ ${p.fio2Percent}%`, pf !== null && `P/F ${pf.toFixed(0)}`, p.wean && p.wean.sbt && `SBT: ${p.wean.sbt}`, ct(/ct\s*chest/i, "CT chest")] },
+    { t: "Abdomen", e: "🫃", col: "#9c7435", l: [p.palpation, p.bowelSounds && `Bowel sounds ${p.bowelSounds.toLowerCase()}`, p.feeding, p.stool, p.rbs && `RBS ${p.rbs}`] },
+    { t: "Infection", e: "🦠", col: "#8c5d27", l: [p.temp && `T ${p.temp}°C`, ...mkList(p), ...p.abx.filter(x => x.drug).map(x => `${x.drug}${x.date ? " D" + dayN(x.date) : ""}`), ...p.cultures.filter(x => x.organism).map(x => `${x.type || "Cx"}: ${x.organism}`)] },
+    { t: "Investigations", e: "🧪", col: "#374754", l: [...p.investigations.laboratory.map(it => { const f = labFlag(it, p); return f[1] === "hi" || f[1] === "lo" ? `${it.name} ${it.result}${f[1] === "hi" ? "↑" : "↓"}` : ""; }), a.pH && `ABG pH ${a.pH} CO₂ ${a.PaCO2 || "—"} HCO₃ ${a.HCO3 || "—"}`, a.Lactate && `Lactate ${a.Lactate}`, (n => n && `${n} imaging result(s)`)(p.investigations.radiology.filter(r => r.result).length)] },
+    { t: "Lines & support", e: "🔌", col: "#52606d", l: [...p.lines.map(x => `${x.type || "Line"}${x.date ? " D" + dayN(x.date) : ""}`), p.acType === "Pharmacological" ? p.anticoag.map(x => (x.drug || "").split(" ")[0]).join("/") || "Anticoagulated" : p.acType === "Mechanical" ? "Mechanical VTE prophylaxis" : "", Number.isFinite(bal) && `Fluid balance ${bal > 0 ? "+" : ""}${bal} mL`] },
+    { t: "Scores & plan", e: "📝", col: "#2c353d", l: [g.n > 0 && `SOFA ${g.total}${g.n < 6 ? "*" : ""}`, ...p.scoreList.filter(x => !["SOFA", "GCS", "RASS"].includes(x.name)).map(x => `${x.name} ${scoreVal(p, x)}`), open.length && `${open.length} open plan(s)`, ...open.slice(0, 2).map(x => x.text), tk > 0 && `Checklist ${tk}/${CHK.length}`] }
   ];
 }
 
@@ -1485,25 +1583,25 @@ function infoSVG(p) {
   const S = infoData(p), n = S.length, A = 2 * Math.PI / n, a0 = -Math.PI / 2 - A / 2;
   const pt = (r, a) => [500 + r * Math.cos(a), 500 + r * Math.sin(a)].map(x => x.toFixed(1)).join(",");
   const sec = (r1, r2, x, y) => `M${pt(r2, x)}A${r2},${r2} 0 0 1 ${pt(r2, y)}L${pt(r1, y)}A${r1},${r1} 0 0 0 ${pt(r1, x)}Z`;
-  let o = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1020" viewBox="0 0 1000 1020" font-family="Arial,Helvetica,sans-serif"><rect width="1000" height="1020" fill="#fff"/>`;
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1020" viewBox="0 0 1000 1020" font-family="Arial,Helvetica,sans-serif"><rect width="1000" height="1020" fill="#f7f9fb"/>`;
 
   S.forEach((s, i) => {
     const x = a0 + i * A, y = x + A, m = x + A / 2;
     const [tx, ty] = pt(365, m).split(",").map(Number);
     const [ix, iy] = pt(200, m).split(",").map(Number);
     const L = pack(s.l).slice(0, 6);
-    o += `<path d="${sec(255, 485, x, y)}" fill="${s.col}" fill-opacity=".13" stroke="#fff" stroke-width="3"/><path d="${sec(145, 250, x, y)}" fill="${s.col}" stroke="#fff" stroke-width="3"/><text x="${ix}" y="${iy - 4}" text-anchor="middle" font-size="26">${s.e}</text><text x="${ix}" y="${iy + 22}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${esc(s.t)}</text>`;
+    o += `<path d="${sec(255, 485, x, y)}" fill="${s.col}" fill-opacity=".12" stroke="#ffffff" stroke-width="3"/><path d="${sec(145, 250, x, y)}" fill="${s.col}" stroke="#ffffff" stroke-width="3"/><text x="${ix}" y="${iy - 4}" text-anchor="middle" font-size="26">${s.e}</text><text x="${ix}" y="${iy + 22}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${esc(s.t)}</text>`;
     (L.length ? L : ["No data entered"]).forEach((t, j, r) => {
-      o += `<text x="${tx}" y="${(ty + (j - (r.length - 1) / 2) * 18 + 5).toFixed(1)}" text-anchor="middle" font-size="14" fill="${L.length ? "#17212b" : "#8a96a1"}"${L.length ? "" : ' font-style="italic"'}>${esc(t)}</text>`;
+      o += `<text x="${tx}" y="${(ty + (j - (r.length - 1) / 2) * 18 + 5).toFixed(1)}" text-anchor="middle" font-size="14" fill="${L.length ? "#1e262d" : "#7b8a96"}"${L.length ? "" : ' font-style="italic"'}>${esc(t)}</text>`;
     });
   });
 
   const d = dayN(p.admissionDate);
-  o += `<circle cx="500" cy="500" r="140" fill="#fff" stroke="#123047" stroke-width="6"/><text x="500" y="452" text-anchor="middle" font-size="30" font-weight="700" fill="#123047">${esc(p.bed || "Patient")}</text><text x="500" y="480" text-anchor="middle" font-size="16" fill="#315f91">${esc([p.age && p.age + "y", p.ventSex, d > 0 && "ICU day " + d].filter(Boolean).join(" · "))}</text>`;
+  o += `<circle cx="500" cy="500" r="140" fill="#ffffff" stroke="#2c353d" stroke-width="6"/><text x="500" y="452" text-anchor="middle" font-size="30" font-weight="700" fill="#2c353d">${esc(p.bed || "Patient")}</text><text x="500" y="480" text-anchor="middle" font-size="16" fill="#9c7435">${esc([p.age && p.age + "y", p.ventSex, d > 0 && "ICU day " + d].filter(Boolean).join(" · "))}</text>`;
   wrap(p.diagnosis, 22, 4).forEach((t, j) => {
-    o += `<text x="500" y="${510 + j * 19}" text-anchor="middle" font-size="15" fill="#17212b">${esc(t)}</text>`;
+    o += `<text x="500" y="${510 + j * 19}" text-anchor="middle" font-size="15" fill="#1e262d">${esc(t)}</text>`;
   });
-  return o + `<text x="500" y="1010" text-anchor="middle" font-size="13" fill="#718096">Generated ${new Date().toLocaleDateString()} · * partial SOFA · verify all data before use</text></svg>`;
+  return o + `<text x="500" y="1010" text-anchor="middle" font-size="13" fill="#667480">Generated ${new Date().toLocaleDateString()} · * partial SOFA · verify all data before use</text></svg>`;
 }
 
 function showInfo() {
@@ -1643,7 +1741,7 @@ function trendHTML(p, key) {
   const X = i => 20 + i * (W - 40) / (pts.length - 1);
   const Y = v => H - 28 - (v - mn) / sp * (H - 58);
 
-  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:440px"><polyline fill="none" stroke="#145b78" stroke-width="2" points="${pts.map((x, i) => X(i).toFixed(1) + "," + Y(x.v).toFixed(1)).join(" ")}"/>${pts.map((x, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(x.v).toFixed(1)}" r="3.5" fill="#145b78"/><text x="${X(i).toFixed(1)}" y="${(Y(x.v) - 8).toFixed(1)}" font-size="10" text-anchor="middle" fill="currentColor">${x.v}</text><text x="${X(i).toFixed(1)}" y="${H - 6}" font-size="8" text-anchor="middle" fill="currentColor">${esc(x.l.slice(0, 5))}</text>`).join("")}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:440px"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${pts.map((x, i) => X(i).toFixed(1) + "," + Y(x.v).toFixed(1)).join(" ")}"/>${pts.map((x, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(x.v).toFixed(1)}" r="3.5" fill="currentColor"/><text x="${X(i).toFixed(1)}" y="${(Y(x.v) - 8).toFixed(1)}" font-size="10" text-anchor="middle" fill="currentColor">${x.v}</text><text x="${X(i).toFixed(1)}" y="${H - 6}" font-size="8" text-anchor="middle" fill="currentColor">${esc(x.l.slice(0, 5))}</text>`).join("")}</svg>`;
 }
 
 function rollDay(p) {
@@ -2770,7 +2868,15 @@ function addEntry(name) {
 
 function afterPathEdit(p, path) {
   if (path.startsWith("abx.")) syncAntibiotics(p, "abx");
-  else if (path.startsWith("meds.")) syncAntibiotics(p, "meds");
+  else if (path.startsWith("meds.")) {
+    const mMatch = path.match(/^meds\.(\d+)\.medType$/);
+    if (mMatch) {
+      const m = p.meds[parseInt(mMatch[1], 10)];
+      if (m && m.medType === "Antibiotic / Antimicrobial") m.isAntibiotic = true;
+      else if (m && m.medType && m.medType !== "Antibiotic / Antimicrobial") m.isAntibiotic = false;
+    }
+    syncAntibiotics(p, "meds");
+  }
 }
 
 /* ---------- Delegated input & click listeners ---------- */
@@ -2853,7 +2959,7 @@ document.addEventListener("click", e => {
       draw();
     }
   } else if (act === "addmed") {
-    p.meds.push({ _syncId: makeSyncId("abx"), isAntibiotic: false, drug: "", dose: "", route: "", frequency: "", date: "", indication: "", renal: "", editing: true });
+    p.meds.push({ _syncId: makeSyncId("abx"), isAntibiotic: false, medType: "Other", drug: "", dose: "", route: "", frequency: "", date: "", indication: "", renal: "", editing: true });
     persist();
     draw();
   } else if (act === "addlab") {
