@@ -237,7 +237,7 @@ body.dark .med-details .entry-value{color:#d8e4ee}
 <header>
   <div>
     <h2>ICU Rounds Assistant</h2>
-    <small>Offline organizer for rounds · v19.7</small>
+    <small>Offline organizer for rounds · v19.8</small>
   </div>
   <div>
     <button class="g" onclick="toggleDark()" aria-label="Toggle dark mode">🌓</button>
@@ -1911,6 +1911,15 @@ const PRL = [
   ["\\bepinephrine|\\badrenaline", "Epinephrine (Adrenaline)"], ["vasopressin", "Vasopressin"],
   ["dobutamine", "Dobutamine"], ["dopamine", "Dopamine"], ["phenylephrine", "Phenylephrine"], ["milrinone", "Milrinone"]
 ];
+const OTHER_MED_L = [
+  [/\b(normal saline|0\.9%?\s*nacl|saline|lactated ringer|ringer'?s lactate|hartmann'?s?|plasmalyte|dextrose|d5w|d10w|albumin)\b/i, null],
+  [/\b(pantoprazole|omeprazole|esomeprazole|lansoprazole|famotidine)\b/i, null],
+  [/\b(furosemide|lasix|torsemide|bumetanide|spironolactone)\b/i, null],
+  [/\b(insulin(?:\s+(?:regular|glargine|lantus|detemir|aspart|lispro|infusion))?)\b/i, null],
+  [/\b(paracetamol|acetaminophen)\b/i, null],
+  [/\b(fentanyl|morphine|hydromorphone|remifentanil)\b/i, null],
+  [/\b(amlodipine|lisinopril|ramipril|losartan|valsartan|metoprolol|bisoprolol|carvedilol|digoxin|amiodarone|atorvastatin|rosuvastatin|aspirin|clopidogrel|levothyroxine|hydrocortisone|dexamethasone|methylprednisolone|prednisolone|potassium chloride|\bkcl\b|magnesium sulfate)\b/i, null]
+];
 const LNL = [
   [/central (?:venous )?(?:line|catheter)|\bCVC\b|\bCVL\b/i, "CVC"],
   [/arterial line|\ba-?line\b/i, "Arterial line"],
@@ -1968,7 +1977,7 @@ function parseCase(src) {
     return "";
   };
 
-  const secStop = "(?=\\n\\s*(?:bed(?:\\s*(?:no|number|label|#))?|patient(?:\\s*name)?|name|pt|age|sex|gender|doa|date\\s*of\\s*admission|adm(?:ission)?\\s*date|admitted|working\\s*diagnosis|dx|diagnosis|diagnoses|impression|assessment|past\\s*medical\\s*history|past\\s*history|pmh|comorbidities|known\\s*case\\s*of|kco|history\\s*of\\s*(?:present\\s*)?illness|hpi|presenting\\s*(?:history|illness)|chief\\s*complaint|events?|icu\\s*course|last\\s*24\\s*h(?:ours)?|overnight|physical\\s*exam(?:ination)?|exam(?:ination)?|vitals?|cns|neuro(?:logical)?|cvs|cardio(?:vascular)?|resp(?:iratory)?|vent(?:ilator)?|abdomen|abd|extremities|infection|sepsis|lines?|tubes?|investigations?|labs?|abg|arterial\\s*blood\\s*gas|radiology|imaging|cxr|ct|echo|medications?|meds|antibiotics?|abx|anticoag(?:ulation)?|cultures?|microbiology|fluid\\s*balance|plan|daily\\s*plan|recommendations?|management)\\s*[:\\-]|$)";
+  const secStop = "(?=\\n\\s*(?:bed(?:\\s*(?:no|number|label|#))?|patient(?:\\s*name)?|name|pt|age|sex|gender|doa|date\\s*of\\s*admission|adm(?:ission)?\\s*date|admitted|working\\s*diagnosis|dx|diagnosis|diagnoses|impression|assessment|past\\s*medical\\s*history|past\\s*history|pmh|comorbidities|known\\s*case\\s*of|kco|history\\s*of\\s*(?:present\\s*)?illness|hpi|presenting\\s*(?:history|illness)|chief\\s*complaint|events?|icu\\s*course|last\\s*24\\s*h(?:ours)?|overnight|physical\\s*exam(?:ination)?|exam(?:ination)?|vitals?|cns|neuro(?:logical)?|cvs|cardio(?:vascular)?|resp(?:iratory)?|vent(?:ilator)?|abdomen|abd|extremities|infection|sepsis|lines?|tubes?|investigations?|labs?|abg|arterial\\s*blood\\s*gas|radiology|imaging|cxr|ct|echo|other\\s*medications?|medications?|meds|antibiotics?|abx|anticoag(?:ulation)?|cultures?|microbiology|fluid\\s*balance|daily\\s*plan|plan|recommendations?|management)\\s*[:\\-]|$)";
   const secVal = (hdrRe) => {
     const rx = new RegExp("(?:^|\\n|\\|)\\s*(?:" + hdrRe + ")\\s*[:\\-]\\s*([\\s\\S]+?)" + secStop, "i");
     const mm = T.match(rx);
@@ -2007,7 +2016,7 @@ function parseCase(src) {
   }
   if (sx) {
     sx = /^(male|man)$/i.test(sx) ? "male" : "female";
-    add("Sex: " + sx, [["ventSex", sx]]);
+    add("Sex / Gender: " + sx, [["ventSex", sx]]);
   }
 
   const admSec = secVal("(?:date\\s*of\\s*admission|adm(?:ission)?\\s*date|\\bDOA\\b|admitted(?:\\s*on|\\s*date)?)");
@@ -2016,7 +2025,7 @@ function parseCase(src) {
     const admMatch = T.match(/(?:date\s*of\s*admission|adm(?:ission)?\s*date|\bDOA\b|admitted\s*(?:on|date)?)\s*[:\-]?\s*([A-Za-z0-9\/\-\s,]{6,25})/i);
     if (admMatch) admDate = normDate(admMatch[1]);
   }
-  if (admDate) add("Admission " + admDate, [["admissionDate", admDate]]);
+  if (admDate) add("Date of admission: " + admDate, [["admissionDate", admDate]]);
 
   const wt = num(/(?:wt|weight)?\s*[:=]?\s*(\d{2,3}(?:\.\d+)?)\s*kg\b/i), ht = num(/(?:ht|height)?\s*[:=]?\s*(\d{3})\s*cm\b/i);
   if (wt > 30 && wt < 300) add("Weight " + wt + " kg", [["weight", String(wt)]]);
@@ -2085,7 +2094,7 @@ function parseCase(src) {
   if (extSec) add("Extremities exam: " + extSec.replace(/\s+/g, " ").slice(0, 60), [["extNotes", extSec.slice(0, 1500)]]);
 
   if (!cnsSec && !cvsSec && !respSec && !abdSec && !extSec && examSec) {
-    add("Examination notes: " + examSec.replace(/\s+/g, " ").slice(0, 60), [], (p, over) => {
+    add("Examination: " + examSec.replace(/\s+/g, " ").slice(0, 60), [], (p, over) => {
       if (over || !p.resp) p.resp = examSec.slice(0, 1500);
     });
   }
@@ -2303,6 +2312,73 @@ function parseCase(src) {
     });
   }
 
+  const otherMedSec = secVal("(?:other\\s*medications?|medications?|meds)");
+  const otherMedEntries = [];
+  const pushOtherMed = (rawName, rawTail = "") => {
+    const cleanName = String(rawName || "").replace(/^[-*•\d.)\s]+/, "").trim();
+    if (!cleanName || cleanName.length < 2 || cleanName.length > 80) return;
+    if (ABX_NAME_RE.test(cleanName)) return;
+    if (ACL.some(([r]) => new RegExp(r, "i").test(cleanName))) return;
+    if (PRL.some(([r]) => new RegExp(r, "i").test(cleanName))) return;
+    const combinedTail = `${cleanName} ${rawTail}`.trim();
+    const dm = combinedTail.match(/\b(\d+(?:\.\d+)?\s*(?:%|g|mg|mcg|µg|ug|ml|mEq|mmol|units?|iu))\b/i);
+    const rm = combinedTail.match(/\b(IV|PO|IM|SC|inhaled|neb|PR)\b/i);
+    const fm = combinedTail.match(/\b(q\d+h|OD|BD|TDS|QID|daily|once daily|twice daily|three times daily|four times daily|stat|PRN)\b/i);
+    const medType = FLUID_NAME_RE.test(combinedTail) ? "Fluids" : "Other";
+    const dose = dm ? dm[1] : "";
+    const route = rm ? rm[1].toUpperCase() : "";
+    const frequency = fm ? fm[1] : "";
+    if (!otherMedEntries.some(x => normNameKey(x.drug) === normNameKey(cleanName))) {
+      otherMedEntries.push({
+        _syncId: makeSyncId("med"),
+        isAntibiotic: false,
+        medType,
+        drug: cleanName,
+        dose,
+        route,
+        frequency,
+        date: today,
+        indication: "",
+        renal: "",
+        editing: false
+      });
+    }
+  };
+
+  if (otherMedSec) {
+    otherMedSec
+      .split(/\n+|;\s+|\s+-\s+(?=[A-Z])/)
+      .map(s => s.trim())
+      .filter(Boolean)
+      .forEach(line => {
+        const parts = line.split(/\s+(?=\d+(?:\.\d+)?\s*(?:%|g|mg|mcg|µg|ug|ml|mEq|mmol|units?|iu)\b|\b(?:IV|PO|IM|SC|OD|BD|TDS|QID|q\d+h)\b)/i);
+        const nmPart = (parts[0] || line).replace(/[,:;]+$/, "").trim();
+        const restPart = line.slice(nmPart.length).trim();
+        pushOtherMed(nmPart, restPart);
+      });
+  }
+
+  for (const [re] of OTHER_MED_L) {
+    const mm = T.match(new RegExp("(?:^|[^a-z])(" + re.source + ")\\b([^\\n;]*)", "i"));
+    if (mm) pushOtherMed(mm[1], mm[2] || "");
+  }
+
+  if (otherMedEntries.length) {
+    add(`Other medications (${otherMedEntries.length}): ${otherMedEntries.map(x => x.drug).join(", ")}`, [], (p, over) => {
+      otherMedEntries.forEach(item => {
+        const existing = p.meds.find(m => normNameKey(m.drug) === normNameKey(item.drug));
+        if (!existing) {
+          p.meds.push(Object.assign({}, item));
+        } else if (over) {
+          if (item.dose) existing.dose = item.dose;
+          if (item.route) existing.route = item.route;
+          if (item.frequency) existing.frequency = item.frequency;
+          if (item.medType) existing.medType = item.medType;
+        }
+      });
+    });
+  }
+
   for (const [re, type] of LNL) if (re.test(T)) add("Line / tube: " + type, [], p => {
     if (!p.lines.some(x => x.type === type)) {
       p.lines.push({ type, site: "", size: "", date: today, time: "", note: "", editing: false });
@@ -2345,7 +2421,9 @@ function parseCase(src) {
       .filter(Boolean)
       .slice(0, 20);
     if (rawItems.length) {
-      add(`Daily plan (${rawItems.length} item${rawItems.length > 1 ? "s" : ""})`, [], p => {
+      add(`Plan (${rawItems.length} item${rawItems.length > 1 ? "s" : ""})`, [], (p, over) => {
+        if (over) p.plan = planFull.slice(0, 3000);
+        else if (!p.plan) p.plan = planFull.slice(0, 3000);
         rawItems.forEach(text => {
           if (!p.plans.some(x => x.text.toLowerCase() === text.toLowerCase())) {
             p.plans.push({ text, done: false });
