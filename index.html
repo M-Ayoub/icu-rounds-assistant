@@ -13,15 +13,15 @@
 html{scroll-padding-top:8px}
 body{font-family:system-ui,Arial,sans-serif;background:#f2f5f7;color:#17212b;margin:0}
 header{background:#123047;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-header h2{margin:0 0 2px}
-header small{opacity:.8}
+header h2{margin:0 0 2px;color:var(--sand-hl-dark)}
+header small{opacity:.88}
 header button{min-height:36px;margin:0 0 0 4px;padding:6px 10px}
 main{max-width:720px;margin:auto;padding:12px}
 @media(min-width:900px){main{max-width:860px}}
 
 section{background:#fff;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(18,48,71,.08)}
-h3{margin:0 0 8px}
-h4{margin:16px 0 6px;color:#123047;font-size:15px}
+h3{margin:0 0 8px;color:var(--sand-hl)}
+h4{margin:16px 0 6px;color:var(--sand-hl);font-size:15px}
 .metric-hl{color:var(--sand-hl);font-weight:800}
 label{display:block;font-weight:600;font-size:calc(var(--fs) - 2px);margin-top:10px}
 input,textarea,select{width:100%;padding:10px;margin-top:4px;border:1px solid #bbb;border-radius:7px;font:inherit;font-size:var(--fs);background:#fff;color:#17212b}
@@ -38,19 +38,19 @@ button.sm{min-height:34px;padding:4px 12px;margin:0}
 .pt button{margin:0}
 
 details{background:#fff;border:1px solid #dfe7ee;border-radius:12px;margin:10px 0;overflow:visible;box-shadow:0 1px 3px rgba(18,48,71,.08)}
-details>summary{list-style:none;padding:14px;background:#123047;color:#fff;font-weight:700;font-size:16px;cursor:pointer;display:flex;gap:10px;position:sticky;top:0;z-index:20;border-radius:11px;box-shadow:0 3px 10px rgba(8,28,42,.18);isolation:isolate;transition:box-shadow .18s ease}
+details>summary{list-style:none;padding:14px;background:#123047;color:var(--sand-hl-dark);font-weight:700;font-size:16px;cursor:pointer;display:flex;gap:10px;position:sticky;top:0;z-index:20;border-radius:11px;box-shadow:0 3px 10px rgba(8,28,42,.18);isolation:isolate;transition:box-shadow .18s ease}
 details>summary::-webkit-details-marker{display:none}
-details>summary::after{content:"+";margin-left:auto}
+details>summary::after{content:"+";margin-left:auto;color:#fff}
 details[open]>summary{border-radius:11px 11px 7px 7px;box-shadow:0 4px 12px rgba(8,28,42,.22)}
 details[open]>summary::after{content:"−"}
 .body{padding:4px 14px 14px}
 .body details{margin:10px 0 0}
-.body details>summary{background:#2f6485;padding:12px;font-size:15px;top:0;z-index:21}
-.body details.sub>summary{background:#e6eef4;color:#123047}
+.body details>summary{background:#2f6485;color:#f5dfc0;padding:12px;font-size:15px;top:0;z-index:21}
+.body details.sub>summary{background:#e6eef4;color:var(--sand-hl)}
 
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .abg-grid{display:grid;grid-template-columns:minmax(76px,1.1fr) repeat(3,minmax(0,1fr));gap:5px 7px;align-items:center;min-width:0}
-.abg-head{font-size:10px;font-weight:800;text-align:center;color:#526879}
+.abg-head{font-size:10px;font-weight:800;text-align:center;color:var(--sand-hl)}
 .abg-name{font-size:12px;font-weight:800;color:#103954;background:#eaf5fb;border-radius:6px;padding:7px 5px}
 .abg-grid label{font-size:10px;min-width:0;margin:0}
 .abg-grid input{font-size:12px;padding:6px 4px;margin-top:0;min-width:0;text-align:center}
@@ -58,7 +58,7 @@ details[open]>summary::after{content:"−"}
 
 .med-row{border:1px solid #dce6ed;border-radius:8px;padding:8px;margin:7px 0;background:#f7fafc}
 .med-summary{display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-width:0}
-.med-summary .med-name{font-size:18px;font-weight:900;color:#102f45;letter-spacing:.1px;min-width:70px;flex:1 1 35%;overflow-wrap:anywhere}
+.med-summary .med-name{font-size:18px;font-weight:900;color:var(--sand-hl);letter-spacing:.1px;min-width:70px;flex:1 1 35%;overflow-wrap:anywhere}
 .med-summary .med-details{font-size:12px;color:#526879;flex:1 1 100%;order:3;min-width:0;line-height:1.55;overflow-wrap:anywhere}
 .med-summary button{flex:none}
 .med-details .entry-value{font-size:14px;font-weight:800;color:#103954}
@@ -67,9 +67,12 @@ details[open]>summary::after{content:"−"}
 .med-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
 .med-grid label{min-width:0}
 .med-grid input,.med-grid select,.med-grid textarea{padding:7px;font-size:13px}
-.abx-copy-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(90px,auto) minmax(100px,1fr);gap:7px;align-items:center;padding:7px 9px;margin:5px 0;background:#f8f3e8;border:1px solid #e6d6b5;border-radius:7px;font-size:12px;color:#5f4820}
+.abx-copy-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(90px,auto) minmax(100px,1fr);gap:7px;align-items:center;padding:7px 9px;margin:5px 0;background:#f8f3e8;border:1px solid #e6d6b5;border-radius:7px;font-size:12px;color:var(--sand-hl)}
 .abx-copy-row b,.abx-copy-row span{overflow-wrap:anywhere}
-.abx-badge{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#f6e8c8;color:#7a581d}
+.abx-badge{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#f6e8c8;color:var(--sand-hl)}
+.wean-box{border:1px solid #e6d6b5;background:#fcf9f2;border-radius:10px;padding:10px 12px;margin:10px 0}
+.wean-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.wean-head b{color:var(--sand-hl)}
 
 @media(max-width:420px){
   .g2,.med-grid,.calc-inputs{grid-template-columns:1fr}
@@ -97,7 +100,7 @@ details[open]>summary::after{content:"−"}
 .r.a{border-color:#c62828;background:#fff0ef}
 table{border-collapse:collapse;font-size:var(--fs);min-width:430px;width:100%;background:#fff}
 td,th{border:1px solid #dce5eb;padding:6px;text-align:left;vertical-align:top}
-th{background:#123047;color:#fff}
+th{background:#123047;color:var(--sand-hl-dark)}
 .w{color:#b45309;font-weight:700}
 .gd{color:#18733b;font-weight:700}
 .small{font-size:12px;color:#647b8c;line-height:1.5}
@@ -148,29 +151,29 @@ pre{white-space:pre-wrap;font:13px/1.55 system-ui}
 
 body.dark{background:#10161c;color:#e6edf3}
 body.dark section,body.dark details,body.dark .ent,body.dark table,body.dark #navRow{background:#1a232c;color:#e6edf3;border-color:#2a3744}
+body.dark h2,body.dark h3,body.dark h4,body.dark .metric-hl,body.dark .abg-head,body.dark .abx-copy-row,body.dark .abx-badge,body.dark .calc-result .calc-value,body.dark .wean-head b,body.dark .med-summary .med-name{color:var(--sand-hl-dark)}
+body.dark details>summary{color:var(--sand-hl-dark)}
+body.dark .body details>summary{color:#f2d7a4}
+body.dark .body details.sub>summary{background:#26384a;color:var(--sand-hl-dark)}
 body.dark input,body.dark textarea,body.dark select{background:#0f171e;color:#e6edf3;border-color:#33424f}
 body.dark .out,body.dark .r{background:#212d38;color:#e6edf3}
 body.dark .r.a,body.dark .al{background:#3a1f1f;color:#ffb4ab}
 body.dark .nm{background:#1d4a63;color:#d6efff}
 body.dark .med-row{background:#202d38;border-color:#3b4c5b}
-body.dark .med-summary .med-name{color:#b8e4ff}
 body.dark .med-summary .med-details{color:#b5c5d1}
 body.dark .med-edit{border-color:#3b4c5b}
-body.dark .abx-copy-row{background:#2c2416;border-color:#5c4928;color:var(--sand-hl-dark)}
-body.dark .abx-badge{background:#3c301c;color:var(--sand-hl-dark)}
+body.dark .abx-copy-row{background:#2c2416;border-color:#5c4928}
+body.dark .abx-badge{background:#3c301c}
+body.dark .wean-box{background:#24211b;border-color:#564526}
 body.dark .warn{background:#3b3216;color:#ffe9a8}
 body.dark td,body.dark th{border-color:#2f3d4a}
 body.dark .small{color:#9fb0bf}
-body.dark .body details.sub>summary{background:#26384a;color:#e6edf3}
 body.dark .pt{border-color:#2a3744}
-body.dark h4{color:#9fd3f0}
-body.dark .metric-hl{color:var(--sand-hl-dark)}
 body.dark .abn{background:#4a1d1d!important;color:#ff8a80!important}
 body.dark .seg button{background:#26384a;color:#e6edf3}
 body.dark .seg button.on{background:#2b7a9c;color:#fff}
 body.dark .chip span{border-color:#46607a}
 body.dark .calc-result{background:#1b3342;border-color:#34566b}
-body.dark .calc-result .calc-value{color:var(--sand-hl-dark)}
 body.dark .abg-name{background:#1d4a63;color:#d6efff}
 body.dark .abg-grid .abg-prev{background:#15202b}
 body.dark .med-details .entry-value{color:#b8e4ff}
@@ -180,7 +183,7 @@ body.dark .med-details .entry-value{color:#b8e4ff}
 <header>
   <div>
     <h2>ICU Rounds Assistant</h2>
-    <small>Offline organizer for rounds · v19.3</small>
+    <small>Offline organizer for rounds · v19.4</small>
   </div>
   <div>
     <button class="g" onclick="toggleDark()" aria-label="Toggle dark mode">🌓</button>
@@ -603,7 +606,6 @@ function syncAntibiotics(p, source = "both") {
     const medById = new Map(abxMedEntries.map(m => [m._syncId, m]));
 
     if (source === "meds") {
-      // Medications -> Infection
       const keptAbx = [];
       for (const a of p.abx) {
         if (medById.has(a._syncId)) {
@@ -617,7 +619,6 @@ function syncAntibiotics(p, source = "both") {
           if (m.indication) a.indication = m.indication;
           keptAbx.push(a);
         } else {
-          // If an abx entry had a matching drug name in meds that is still present, keep; otherwise remove deleted med
           const stillInMeds = abxMedEntries.some(m => normNameKey(m.drug) && normNameKey(m.drug) === normNameKey(a.drug));
           if (stillInMeds) keptAbx.push(a);
         }
@@ -654,7 +655,6 @@ function syncAntibiotics(p, source = "both") {
         }
       }
     } else if (source === "abx") {
-      // Infection -> Medications
       p.meds = p.meds.filter(m => {
         if (!isAntibioticEntry(m)) return true;
         if (abxById.has(m._syncId)) return true;
@@ -701,6 +701,13 @@ function syncAntibiotics(p, source = "both") {
   }
 }
 
+function hasWeanData(w) {
+  if (!w || typeof w !== "object") return false;
+  if (w.enabled === true) return true;
+  if (w.enabled === false) return false;
+  return Object.entries(w).some(([k, v]) => k !== "enabled" && v !== "" && v !== false && v != null);
+}
+
 function ensure(p) {
   if (!p || typeof p !== "object") return;
   if (typeof p.bed !== "string") p.bed = String(p.bed == null ? "" : p.bed);
@@ -720,7 +727,8 @@ function ensure(p) {
   if (!p.sepsisMarkerValues || typeof p.sepsisMarkerValues !== "object") p.sepsisMarkerValues = {};
   if (!p.checks || typeof p.checks !== "object") p.checks = {};
   if (!p.scores || typeof p.scores !== "object") p.scores = {};
-  if (!p.wean || typeof p.wean !== "object") p.wean = {};
+  if (!p.wean || typeof p.wean !== "object") p.wean = { enabled: false };
+  else if (p.wean.enabled === undefined) p.wean.enabled = hasWeanData(p.wean);
   if (!p.calc || typeof p.calc !== "object") p.calc = {};
   if (!p.calc.inputs || typeof p.calc.inputs !== "object") p.calc.inputs = {};
 
@@ -850,6 +858,19 @@ function cards(p) {
     `<h4>Recommendations</h4><div id="cvRec" class="out"></div>` +
     T("Additional cardiovascular notes", "cv", "area"));
 
+  const w = p.wean || {};
+  const weanActive = hasWeanData(w);
+  const WEAN_PANEL = weanActive
+    ? `<div class="wean-box"><div class="wean-head"><b>Weaning check</b><button class="g sm" data-a="wean:off">Hide</button></div>` +
+      WCRIT.map((t, i) => `<label class="chk"><input type="checkbox" data-p="wean.c${i}"${w["c" + i] ? " checked" : ""}><span>${esc(t)}</span></label>`).join("") +
+      grid([
+        ["rr", "Spontaneous RR (/min)", "number"], ["vt", "Spontaneous VT (mL)", "number"],
+        ["sbt", "SBT result", "sel", ["", "Not done", "Passed", "Failed"]],
+        ["leak", "Cuff leak test", "sel", ["", "Not done", "Leak present", "No leak"]]
+      ], "wean") +
+      `<div id="wnOut" class="out"></div></div>`
+    : `<div style="margin-top:10px"><button class="g" data-a="wean:on">+ Add weaning check</button></div>`;
+
   const RESP = S("🫁 Respiratory",
     grid([
       ["respSupport", "Respiratory support", "sel", ["", "Room air", "Oxygen (nasal cannula / mask)", "HFNC / NIV", "Ventilator"]],
@@ -858,6 +879,7 @@ function cards(p) {
     ]) +
     T("Auscultation notes", "ausc", "area") +
     T("Respiratory notes (mode, VT, RR, PEEP, FiO₂, P/F...)", "resp", "area") +
+    WEAN_PANEL +
     `<h4>Last CT chest (from Investigations)</h4><div id="ctChest" class="out"></div>`);
 
   const VENT = S("🫁 Ventilator monitoring",
@@ -871,16 +893,6 @@ function cards(p) {
       ["ieRatio", "I:E ratio"]
     ]) +
     `<p class="small">Sex is set in the first card. If PaO₂ or FiO₂ are empty here, the ABG values are used.</p><div id="ventOut" class="out"></div>`);
-
-  const w = p.wean || {};
-  const WEAN = S("🫁 Weaning check",
-    WCRIT.map((t, i) => `<label class="chk"><input type="checkbox" data-p="wean.c${i}"${w["c" + i] ? " checked" : ""}><span>${esc(t)}</span></label>`).join("") +
-    grid([
-      ["rr", "Spontaneous RR (/min)", "number"], ["vt", "Spontaneous VT (mL)", "number"],
-      ["sbt", "SBT result", "sel", ["", "Not done", "Passed", "Failed"]],
-      ["leak", "Cuff leak test", "sel", ["", "Not done", "Leak present", "No leak"]]
-    ], "wean") +
-    `<div id="wnOut" class="out"></div>`);
 
   const ABD = S("🫃 Abdomen",
     grid([
@@ -967,7 +979,7 @@ function cards(p) {
 
   return [
     DX,
-    S("🩺 Examination", CNS + CV + RESP + VENT + WEAN + ABD + EXT, 1),
+    S("🩺 Examination", CNS + CV + RESP + VENT + ABD + EXT, 1),
     INF, LINES, INV, TREND, MEDS, ANTI, FLUID, CALC, SCORES_CARD, PLAN, CHECKLIST, SBAR_CARD
   ].join("");
 }
@@ -1461,7 +1473,7 @@ function infoData(p) {
   return [
     { t: "CNS", e: "🧠", col: "#8a55b8", l: [g.gcs !== null && `GCS ${g.gcs} (E${s.gcsE}V${s.gcsV}M${s.gcsM})`, s.rass && `RASS ${s.rass}`, p.sedation && p.sedation !== "None" && p.sedation, p.pupils, p.seizures && p.seizures !== "None" && p.seizures, ct(/ct\s*brain/i, "CT brain")] },
     { t: "Cardiovascular", e: "❤️", col: "#c9474b", l: [v.sbp && v.dbp && `BP ${v.sbp}/${v.dbp}`, k.map !== null && `MAP ${k.map.toFixed(0)}`, v.hr && `HR ${v.hr}`, v.rhythm, k.si !== null && `SI ${k.si.toFixed(2)}`, ...c.vasoactive.filter(d => d.trend !== "Stopped" && d.drug).map(d => `${d.drug.split(" ")[0]} ${d.dose || ""}`), ct(/echo/i, "Echo")] },
-    { t: "Respiratory", e: "🫁", col: "#1f9aa8", l: [p.respSupport, p.spo2 && `SpO₂ ${p.spo2}%`, p.breathSounds, p.ventMode, p.setVT && `VT ${p.setVT}`, p.setPEEP && `PEEP ${p.setPEEP}`, p.fio2Percent && `FiO₂ ${p.fio2Percent}%`, pf !== null && `P/F ${pf.toFixed(0)}`, ct(/ct\s*chest/i, "CT chest")] },
+    { t: "Respiratory", e: "🫁", col: "#1f9aa8", l: [p.respSupport, p.spo2 && `SpO₂ ${p.spo2}%`, p.breathSounds, p.ventMode, p.setVT && `VT ${p.setVT}`, p.setPEEP && `PEEP ${p.setPEEP}`, p.fio2Percent && `FiO₂ ${p.fio2Percent}%`, pf !== null && `P/F ${pf.toFixed(0)}`, p.wean && p.wean.sbt && `SBT: ${p.wean.sbt}`, ct(/ct\s*chest/i, "CT chest")] },
     { t: "Abdomen", e: "🫃", col: "#d4a02b", l: [p.palpation, p.bowelSounds && `Bowel sounds ${p.bowelSounds.toLowerCase()}`, p.feeding, p.stool, p.rbs && `RBS ${p.rbs}`] },
     { t: "Infection", e: "🦠", col: "#e07a2f", l: [p.temp && `T ${p.temp}°C`, ...mkList(p), ...p.abx.filter(x => x.drug).map(x => `${x.drug}${x.date ? " D" + dayN(x.date) : ""}`), ...p.cultures.filter(x => x.organism).map(x => `${x.type || "Cx"}: ${x.organism}`)] },
     { t: "Investigations", e: "🧪", col: "#2f6fcf", l: [...p.investigations.laboratory.map(it => { const f = labFlag(it, p); return f[1] === "hi" || f[1] === "lo" ? `${it.name} ${it.result}${f[1] === "hi" ? "↑" : "↓"}` : ""; }), a.pH && `ABG pH ${a.pH} CO₂ ${a.PaCO2 || "—"} HCO₃ ${a.HCO3 || "—"}`, a.Lactate && `Lactate ${a.Lactate}`, (n => n && `${n} imaging result(s)`)(p.investigations.radiology.filter(r => r.result).length)] },
@@ -1652,7 +1664,7 @@ function rollDay(p) {
   });
   p.checks = {};
   p.events = "";
-  p.wean = {};
+  p.wean = { enabled: false };
 }
 
 function newDay() {
@@ -2251,7 +2263,7 @@ function blankPatient(bed) {
     sepsisMarker: "", sepsisValue: "", infection: "", acType: "", acMech: "", other: "", weight: "", duration: "",
     fluidIn: "", fluidOut: "", plan: "", renal: "", labs: "", palpation: "", bowelSounds: "", feeding: "", stool: "",
     rbs: "", abdNotes: "", edema: "", pulses: "", capRefill: "", limbTemp: "", dvtSigns: "", skin: "", extNotes: "",
-    checks: {}, scores: {}, sepsisM: {}, sepsisMarkerValues: {}, wean: {}, calc: { inputs: {} },
+    checks: {}, scores: {}, sepsisM: {}, sepsisMarkerValues: {}, wean: { enabled: false }, calc: { inputs: {} },
     investigations: {
       laboratory: LAB.map(([name, unit]) => ({ name, date: "", result: "", unit, trend: "", lastResult: "", last2: "", last3: "" })),
       radiology: RAD.map(name => ({ name, date: "", result: "" })),
@@ -2451,6 +2463,14 @@ function sbarText(p) {
       return `${x.type}${x.site ? " (" + x.site + ")" : ""}${d ? " D" + d : ""}`;
     });
 
+  const weanBits = hasWeanData(p.wean)
+    ? [
+        `Wean: ${WCRIT.filter((_, i) => p.wean["c" + i]).length}/${WCRIT.length} crit`,
+        p.wean.sbt && `SBT ${p.wean.sbt}`,
+        p.wean.leak && `Leak ${p.wean.leak}`
+      ].filter(Boolean).join(", ")
+    : "";
+
   const cnsLine = [
     g.gcs !== null && `GCS ${g.gcs} (E${s.gcsE}V${s.gcsV}M${s.gcsM})`,
     s.rass && `RASS ${s.rass}`,
@@ -2480,6 +2500,7 @@ function sbarText(p) {
     p.setPEEP && `PEEP ${p.setPEEP}`,
     p.fio2Percent && `FiO₂ ${p.fio2Percent}%`,
     pf !== null && `P/F ${pf.toFixed(0)}`,
+    weanBits,
     p.resp
   ].filter(Boolean).join(" | ");
 
@@ -2851,6 +2872,11 @@ document.addEventListener("click", e => {
     draw();
   } else if (act === "echo") {
     p.cardio.echo.enabled = (a1 === "on");
+    persist();
+    draw();
+  } else if (act === "wean") {
+    if (!p.wean || typeof p.wean !== "object") p.wean = {};
+    p.wean.enabled = (a1 === "on");
     persist();
     draw();
   } else if (act === "ac") {
