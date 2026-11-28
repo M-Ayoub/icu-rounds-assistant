@@ -1,5 +1,5 @@
 /* ICU Rounds - network-first service worker: always tries the newest page, falls back to cache offline */
-const CACHE = "icu-rounds-fix5";
+const CACHE = "icu-rounds-fix6";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", e => {
